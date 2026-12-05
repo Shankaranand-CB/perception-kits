@@ -79,14 +79,14 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
    <h1>Autonomous Forklifts &#xb7; AMR Cleaning Vehicle</h1>
    <div class="pg">Port group: <b>10 ports</b> &#xb7; 1&#xd7; LiDAR 360&#xb0; + 2&#xd7; Blind-spot LiDAR + 4&#xd7; Mono camera + 2&#xd7; Stereo camera + 1&#xd7; IMU</div></header>
   <section class="stage">
-    <div class="vp" id="vp"><canvas id="c" aria-label="3D vehicle with a 360 degree LiDAR, two blind-spot LiDARs, four mono cameras, two stereo cameras and an IMU, shown as a forklift in a warehouse or a floor scrubber in a hall"></canvas>
+    <div class="vp" id="vp"><canvas id="c" aria-label="3D autonomous forklift or floor-scrubber, each with a 360 degree LiDAR, two blind-spot LiDARs, four mono cameras, two stereo cameras and an IMU, shown as a forklift in a warehouse or a floor scrubber in a hall"></canvas>
       <div class="info" id="info"></div><div class="envtag" id="envtag"></div></div>
     <aside class="rail" id="rail"></aside>
   </section>
 
   <section class="card">
     <h2>Port group sensors &#x2014; 10 ports</h2>
-    <p class="lead">One sensor kit for both applications. Only the add-ons on the vehicle change between apps.</p>
+    <p class="lead">Same 10-port kit in both applications, but each vehicle is designed for its job and the sensors are placed to suit it. Mounting is shown for both apps.</p>
     <div class="tw"><table class="cmpT" id="kitT"></table></div>
   </section>
 
@@ -108,24 +108,24 @@ const APPS=[
 ];
 // ===== Port group sensors (one kit for both apps) =====
 const C=[
- {id:'lidar',q:1,n:'360\u00b0 Panoramic mid-range LiDAR',s:'Livox Mid-360S \u00b7 360\u00b0 \u00d7 59\u00b0',port:'eth',mount:'Post at the front, above the tank / load',r:'Mapping, navigation and obstacle avoidance. Vertical \u22127\u00b0 to +52\u00b0, 40 m @10%, 0.1 m blind zone. The fork mast shadows part of the rear view; the rear blind-spot LiDAR covers it. Range shown scaled to 5 m.',c:'#e8590c'},
- {id:'bslidar',q:2,n:'Blind-spot LiDARs (solid-state)',s:'RoboSense E1R \u00b7 120\u00b0 \u00d7 90\u00b0',port:'eth',mount:'Front bumper and rear bumper, low',r:'Front: low obstacles right in front of the brushes or the chassis. Rear: forks, pallet pockets, the squeegee zone and people behind. 30 m @10%, ~0.1 m blind zone. Range shown scaled to 2.5 m.',c:'#f08c00'},
- {id:'mono',q:4,n:'Mono cameras (4 corners, surround)',s:'SG3S-ISX031C-GMSL2F \u00b7 3 MP',port:'gmsl',mount:'All four corners, facing out at 45\u00b0',r:'360\u00b0 surround view: people, other vehicles, rack labels, dirt and spills. H120 lens, 118\u00b0 \u00d7 92\u00b0 each, HDR, IP67. Shown scaled to 3 m.',c:'#2f9e44'},
- {id:'stereo',q:2,n:'Stereo depth cameras',s:'RealSense D457 (front) + ZED X Mini (rear) \u00b7 GMSL2',port:'gmsl',mount:'Front bumper (D457) and rear, between the forks / above the squeegee (ZED X Mini)',r:'Front D457: active-IR depth for obstacles, 0.6\u20136 m. Rear ZED X Mini: passive / neural depth for pallet pockets and close reversing, ~110\u00b0 \u00d7 80\u00b0, 0.1\u20138 m. Shown scaled to 3\u20134 m.',c:'#ae3ec9'},
- {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 serial',port:'rs232',mount:'Chassis, near the centre',r:'Heading and tilt for odometry; detects load sway on the forks and slopes outdoors.',c:'#7048e8'}
+ {id:'lidar',q:1,n:'360\u00b0 Panoramic mid-range LiDAR',s:'Livox Mid-360S \u00b7 360\u00b0 \u00d7 59\u00b0',port:'eth',mount:{fork:'Top of the mast (~2.2 m): clear 360\u00b0 view over the load',clean:'Short post on top of the front hood'},r:'Mapping, navigation and obstacle avoidance. Vertical \u22127\u00b0 to +52\u00b0, 40 m @10%, 0.1 m blind zone. Range shown scaled to 5 m.',c:'#e8590c'},
+ {id:'bslidar',q:2,n:'Blind-spot LiDARs (solid-state)',s:'RoboSense E1R \u00b7 120\u00b0 \u00d7 90\u00b0',port:'eth',mount:{fork:'Front bumper (low) + fork carriage between the forks, facing the load',clean:'Front-left and front-right corners, low, angled 30\u00b0 out in front of the brushes'},r:'Near-field coverage where the main LiDAR cannot see: low obstacles, feet, pallet edges, kerbs. 30 m @10%, ~0.1 m blind zone. Range shown scaled to 2.5 m.',c:'#f08c00'},
+ {id:'mono',q:4,n:'Mono cameras (surround)',s:'SG3S-ISX031C-GMSL2F \u00b7 3 MP',port:'gmsl',mount:{fork:'Front corners of the drive unit + outside of both mast uprights, facing back',clean:'Four top corners of the housing, 45\u00b0 out'},r:'360\u00b0 surround view: people, other vehicles, rack labels, dirt and spills. H120 lens, 118\u00b0 \u00d7 92\u00b0 each, HDR, IP67. Shown scaled to 3 m.',c:'#2f9e44'},
+ {id:'stereo',q:2,n:'Stereo depth cameras',s:'RealSense D457 + ZED X Mini \u00b7 GMSL2',port:'gmsl',mount:{fork:'D457 on the front of the drive unit; ZED X Mini above the backrest, looking down along the forks',clean:'D457 front centre, tilted to the floor; ZED X Mini on the rear top, looking at the squeegee zone'},r:'D457: active-IR depth, ~87\u00b0 \u00d7 58\u00b0, 0.6\u20136 m. ZED X Mini: passive / neural depth, ~110\u00b0 \u00d7 80\u00b0, 0.1\u20138 m (pallet pockets, close reversing). Shown scaled to 3\u20134 m.',c:'#ae3ec9'},
+ {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 serial',port:'rs232',mount:{fork:'Top of the drive unit',clean:'Housing, near the centre'},r:'Heading and tilt for odometry; detects load sway on the forks and slopes outdoors.',c:'#7048e8'}
 ];
 const PORTNAME={eth:'Ethernet (M12)',gmsl:'GMSL2 (Fakra-Z)',rs232:'RS-232'};
 {const T=document.getElementById('kitT');
- T.innerHTML='<thead><tr><th><span class="dn">Sensor</span><span class="ds">Model</span></th><th><span class="dn">Qty</span></th><th><span class="dn">Mounting</span></th><th><span class="dn">Compute port</span></th></tr></thead>';
+ T.innerHTML='<thead><tr><th><span class="dn">Sensor</span><span class="ds">Model</span></th><th><span class="dn">Qty</span></th><th><span class="dn">Mounting</span><span class="ds">Autonomous Forklift</span></th><th><span class="dn">Mounting</span><span class="ds">AMR Cleaning Vehicle</span></th><th><span class="dn">Compute port</span></th></tr></thead>';
  const tb=document.createElement('tbody');T.appendChild(tb);
  C.forEach(c=>{const tr=document.createElement('tr');
   const t0=document.createElement('td');const dv=document.createElement('div');dv.className='app';dv.innerHTML='<span class="dot"></span><span></span>';dv.querySelector('.dot').style.setProperty('--c',c.c);dv.children[1].textContent=c.n;t0.appendChild(dv);
   const n=document.createElement('span');n.className='need';n.textContent=c.s;t0.appendChild(n);
   const t1=document.createElement('td');t1.innerHTML='<span class="kq"></span>';t1.firstChild.textContent=c.q;
-  const t2=document.createElement('td');t2.textContent=c.mount;const t3=document.createElement('td');t3.textContent=c.q+' \u00d7 '+PORTNAME[c.port];
-  tr.append(t0,t1,t2,t3);tb.appendChild(tr);});
+  const t2=document.createElement('td');t2.textContent=c.mount.fork;const t2b=document.createElement('td');t2b.textContent=c.mount.clean;const t3=document.createElement('td');t3.textContent=c.q+' \u00d7 '+PORTNAME[c.port];
+  tr.append(t0,t1,t2,t2b,t3);tb.appendChild(tr);});
  const tot=C.reduce((a,c)=>a+c.q,0);
- const tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td>Total sensor ports</td><td><span class="kq"></span></td><td>Matches the Port Group column \u00b7 same kit in both apps</td><td>6 \u00d7 GMSL2 + 3 \u00d7 Ethernet + 1 \u00d7 RS-232</td>';tr.querySelector('.kq').textContent=tot;tb.appendChild(tr);}
+ const tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td>Total sensor ports</td><td><span class="kq"></span></td><td colspan="2">Matches the Port Group column \u00b7 same kit, placed differently per app</td><td>6 \u00d7 GMSL2 + 3 \u00d7 Ethernet + 1 \u00d7 RS-232</td>';tr.querySelector('.kq').textContent=tot;tb.appendChild(tr);}
 
 // ===== Compute comparison =====
 const DEV=[{id:'500r',n:'HyperEdge 500R',d:'Automotive \u00b7 IP67 \u00b7 170\u00d7150\u00d765 mm'},{id:'700dr',n:'HyperEdge 700DR',d:'Automotive \u00b7 IP67 \u00b7 220\u00d7160\u00d765 mm'}];
@@ -213,11 +213,11 @@ function mkEnv(id,floor){const g=new THREE.Group();g.visible=false;g.userData.fl
  rackRow(g,-6,6,-2.2,-.7,.7);
  [-1.2,1.2].forEach(z=>box(12,.006,.06,yel,0,.004,z,g));
  // pick-up lane behind the start point and a dock door at the far end
- const pk=new THREE.Group();g.add(pk);pallet(pk,-6.0,0,0,.7);anim.pickup=pk;
- pallet(g,-7.2,0,0,.5);
+ const pk=new THREE.Group();g.add(pk);pallet(pk,-4.96,0,0,.7);anim.pickup=pk;
+ pallet(g,-6.3,0,0,.5);
  box(.2,3,3.2,M(0x495057,{metalness:.4}),7.3,1.5,0,g);box(.08,2.6,2.6,M(0x74c0fc,{metalness:.3}),7.2,1.3,0,g);
  // set-down spot by the dock: the truck turns at x=+4 and puts the pallet down forks-first
- const drop=new THREE.Group();g.add(drop);pallet(drop,5.38,0,0,.7);anim.drop=drop;
+ const drop=new THREE.Group();g.add(drop);pallet(drop,4.96,0,0,.7);anim.drop=drop;
  person(g,2,2.4,M(0xf08c00));
  [-3,1.5].forEach(x=>pallet(g,x,0,2.3,.6));}
 // --- Cleaning hall ---
@@ -232,89 +232,80 @@ function mkEnv(id,floor){const g=new THREE.Group();g.visible=false;g.userData.fl
  const wet=new THREE.Mesh(new THREE.PlaneGeometry(1,1.1),new THREE.MeshStandardMaterial({color:0x7d8a96,roughness:.08,metalness:.3,transparent:true,opacity:.55}));
  wet.rotation.x=-Math.PI/2;wet.position.y=.003;g.add(wet);anim.wet=wet;}
 
-// ===== Robot (compact AMR) =====
-const bot=new THREE.Group();S.add(bot);
+// ===== Robots: same 10-port kit, different vehicle and sensor placement per app =====
+const BOT={};let cur=null;
 const shell=M(0xe9edf1,{roughness:.4}),dark=M(0x2b2f33,{metalness:.5}),tire=M(0x161816,{roughness:.9}),acc=M(0x1f6fb2,{roughness:.45});
-const body=[];const B=o=>{body.push(o);return o;};
-// shared chassis for both apps
-B(box(1.4,.32,.9,shell,0,.3,0,bot));B(box(1.42,.05,.92,acc,0,.14,0,bot));B(box(1.3,.03,.8,dark,0,.475,0,bot));
-[[.45,.46],[.45,-.46],[-.45,.46],[-.45,-.46]].forEach(([x,z])=>{const w=cyl(.15,.1,tire,x,.15,z,bot,20);w.rotation.x=Math.PI/2;B(w);});
-B(box(.02,.04,.6,M(0x5aa9e6,{emissive:new THREE.Color(0x5aa9e6),emissiveIntensity:.6}),.71,.42,0,bot));
-// App add-ons (not part of the sensor kit)
-const addOn={};
-{const a=new THREE.Group();bot.add(a);addOn.fork=a; // fork mast + carriage + forks at the rear (-x)
- const mm=M(0x343a40,{metalness:.6});
- [-.32,.32].forEach(z=>B(box(.08,2.0,.08,mm,-.76,1.0,z,a)));B(box(.08,.08,.72,mm,-.76,1.98,0,a));
- B(box(.06,.5,.7,M(0xfab005),-.82,.35,0,a));
- [-.22,.22].forEach(z=>B(box(1.1,.05,.12,mm,-1.38,.06,z,a)));
- const load=new THREE.Group();a.add(load);pallet(load,-1.38,.09,0,.7);load.traverse(o=>{if(o.isMesh)body.push(o);});a.userData.load=load;}
-{const a=new THREE.Group();bot.add(a);addOn.clean=a; // tank, brushes, squeegee, ultrasonic ring
- B(box(.9,.5,.8,M(0x339af0,{roughness:.45}),-.1,.72,0,a));
- [-.2,.2].forEach(z=>B(cyl(.2,.05,M(0x495057),.45,.04,z,a,20)));
- B(box(.08,.06,1.1,M(0x212529),-.78,.04,0,a));
- for(let k=0;k<8;k++){const ang=k*Math.PI/4,x=Math.cos(ang)*.72,z=Math.sin(ang)*.47;const u=cyl(.025,.02,M(0x212529),x,.24,z,a,12);u.rotation.z=Math.PI/2;u.rotation.y=-ang;B(u);}
- [-.3,.3].forEach(z=>B(box(.05,.02,.05,M(0xfab005),.66,.11,z,a)));}
-// compute (HyperEdge 700DR) on the front of the deck
-const comp=new THREE.Group();comp.position.set(.58,.53,-.27);bot.add(comp);
-B(box(.19,.07,.17,M(0x3a4048,{metalness:.7,roughness:.35}),0,0,0,comp));
-for(let i=0;i<4;i++)B(box(.15,.01,.007,M(0x2a2e33),0,.04,-.05+i*.033,comp));
-
-const parts={};C.forEach(c=>parts[c.id]={meshes:[],range:null,cable:null});
 const sMat=c=>M(c,{emissive:new THREE.Color(c),emissiveIntensity:.3,roughness:.35});
-function P(id,o){parts[id].meshes.push(o);o.userData.id=id;return o;}
 const col=id=>C.find(x=>x.id===id).c;
 const rm=(c,op)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false});
 function frustum(hfov,vfov,len,c){const w=Math.tan(hfov/2)*len,h=Math.tan(vfov/2)*len;
  const g=new THREE.BufferGeometry(),v=new Float32Array([0,0,0,len,h,w,len,h,-w,len,-h,-w,len,-h,w]);
  g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3,0,3,4,0,4,1,1,2,3,1,3,4]);
  const grp=new THREE.Group();grp.add(new THREE.Mesh(g,rm(c,.12)));grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:c})));return grp;}
-
-// Mid-360S on a post at the front
-const LH=1.5;
-B(cyl(.03,LH-.49,shell,.55,(LH+.49)/2,0,bot,10));
-const ld=new THREE.Group();ld.position.set(.55,LH,0);bot.add(ld);
-P('lidar',cyl(.05,.065,sMat(col('lidar')),0,0,0,ld,24));
-{const Rr=5,t0=D(90-52),tl=D(59),gr=new THREE.Group();
+function mkBot(id){const g=new THREE.Group();g.visible=false;S.add(g);const r={id,g,body:[],parts:{}};C.forEach(c=>r.parts[c.id]={meshes:[],ranges:[],cable:null});
+ r.B=o=>{r.body.push(o);return o;};r.P=(pid,o)=>{r.parts[pid].meshes.push(o);o.userData.id=pid;return o;};BOT[id]=r;return r;}
+function addLidar(r,x,y,z){const ld=new THREE.Group();ld.position.set(x,y,z);r.g.add(ld);r.P('lidar',cyl(.05,.065,sMat(col('lidar')),0,0,0,ld,24));
+ const Rr=5,t0=D(90-52),tl=D(59),gr=new THREE.Group();
  gr.add(new THREE.Mesh(new THREE.SphereGeometry(Rr,48,16,0,Math.PI*2,t0,tl),rm(col('lidar'),.07)));
  gr.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(Rr,24,6,0,Math.PI*2,t0,tl)),new THREE.LineBasicMaterial({color:col('lidar'),transparent:true,opacity:.25})));
- const fr=Math.min(Rr,LH/Math.tan(D(7)));
- const ring=new THREE.Mesh(new THREE.RingGeometry(fr-.04,fr,96).rotateX(-Math.PI/2),rm(col('lidar'),.8));ring.position.y=-LH+.01;gr.add(ring);
- const sw=new THREE.Mesh(new THREE.SphereGeometry(Rr*.995,8,6,0,D(10),t0,tl),rm(col('lidar'),.35));gr.add(sw);gr.userData.sw=sw;
- ld.add(gr);parts.lidar.range=gr;}
-// 2 solid-state blind-spot LiDARs: front bumper and rear bumper, low, tilted slightly down
-{const frs=[];
- [[.73,0],[-.73,Math.PI]].forEach(([x,ry])=>{const o=new THREE.Group();o.position.set(x,.24,0);o.rotation.y=ry;bot.add(o);
-  const st=new THREE.Group();st.rotation.z=-D(10);o.add(st);P('bslidar',box(.07,.06,.1,sMat(col('bslidar')),0,0,0,st));
-  const f=frustum(D(120),D(90),2.5,col('bslidar'));st.add(f);frs.push(f);});
- parts.bslidar.range={set visible(v){frs.forEach(g=>g.visible=v);}};}
-// 4 mono cameras at the corners, facing out at 45 deg
-{const frs=[];
- [[.7,.45,-Math.PI/4],[.7,-.45,Math.PI/4],[-.7,.45,-3*Math.PI/4],[-.7,-.45,3*Math.PI/4]].forEach(([x,z,ry])=>{const o=new THREE.Group();o.position.set(x,.44,z);o.rotation.y=ry;bot.add(o);
-  const st=new THREE.Group();st.rotation.z=-D(8);o.add(st);P('mono',box(.04,.04,.05,sMat(col('mono')),0,0,0,st));
-  const f=frustum(D(118),D(92),3,col('mono'));st.add(f);frs.push(f);});
- parts.mono.range={set visible(v){frs.forEach(g=>g.visible=v);}};}
-// 2 stereo cameras: D457 front, ZED X Mini rear (between the forks / above the squeegee)
-{const frs=[];
- const mk=(x,ry,y,hf,vf,len)=>{const o=new THREE.Group();o.position.set(x,y,0);o.rotation.y=ry;bot.add(o);
-  const st=new THREE.Group();st.rotation.z=-D(8);o.add(st);P('stereo',box(.03,.03,.12,sMat(col('stereo')),0,0,0,st));
-  const g=new THREE.Group();g.add(frustum(D(hf),D(vf),len,col('stereo')));g.add(frustum(D(hf),D(vf),.3,'#888'));st.add(g);frs.push(g);};
- mk(.73,0,.38,87,58,4);mk(-.73,Math.PI,.4,110,80,3);
- parts.stereo.range={set visible(v){frs.forEach(g=>g.visible=v);}};}
-// IMU
-P('imu',box(.07,.03,.05,sMat(col('imu')),.42,.505,.3,bot));
-{const g=new THREE.Group();g.position.set(.42,.53,.3);bot.add(g);
+ const fr=Math.min(Rr,y/Math.tan(D(7)));const ring=new THREE.Mesh(new THREE.RingGeometry(fr-.04,fr,96).rotateX(-Math.PI/2),rm(col('lidar'),.8));ring.position.y=-y+.01;gr.add(ring);
+ const sw=new THREE.Mesh(new THREE.SphereGeometry(Rr*.995,8,6,0,D(10),t0,tl),rm(col('lidar'),.35));gr.add(sw);r.sw=sw;ld.add(gr);r.parts.lidar.ranges.push(gr);}
+// directional sensor: position, yaw (0 = +x, -PI/2 = +z), downward tilt (deg), FOV, shown range, housing size
+function addDir(r,pid,x,y,z,ry,tilt,hf,vf,len,sz,near){const o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=ry;r.g.add(o);
+ const st=new THREE.Group();st.rotation.z=-D(tilt);o.add(st);r.P(pid,box(sz[0],sz[1],sz[2],sMat(col(pid)),0,0,0,st));
+ const g=new THREE.Group();g.add(frustum(D(hf),D(vf),len,col(pid)));if(near)g.add(frustum(D(hf),D(vf),near,'#888'));st.add(g);r.parts[pid].ranges.push(g);}
+function addImu(r,x,y,z){r.P('imu',box(.07,.03,.05,sMat(col('imu')),x,y,z,r.g));const g=new THREE.Group();g.position.set(x,y+.02,z);r.g.add(g);
  [[1,0,0],[0,1,0],[0,0,1]].forEach((d,i)=>g.add(new THREE.ArrowHelper(new THREE.Vector3(...d),new THREE.Vector3(),.45,[0xe03131,0x2f9e44,0x1c7ed6][i],.09,.05)));
  [0,1,2].forEach(i=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.28,.006,6,48),rm(col('imu'),.7));if(i==0)t.rotation.x=Math.PI/2;if(i==1)t.rotation.y=Math.PI/2;g.add(t);});
- parts.imu.range=g;}
-C.forEach(c=>parts[c.id].range.visible=false);
-bot.updateMatrixWorld(true);
-const cport=new THREE.Vector3(.5,.53,-.27);
-function cableTo(id){const grp=new THREE.Group();const wp=new THREE.Vector3();
- parts[id].meshes.forEach(m=>{m.getWorldPosition(wp);const a=bot.worldToLocal(wp.clone());
-  const mid=new THREE.Vector3((a.x+cport.x)/2,(a.y+cport.y)/2+.05,(a.z+cport.z)/2);
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,cport]),24,.007,6,false),M(col(id),{emissive:new THREE.Color(col(id)),emissiveIntensity:.6})));});
- bot.add(grp);return grp;}
-C.forEach(c=>parts[c.id].cable=cableTo(c.id));
+ r.parts.imu.ranges.push(g);r.imuG=g;}
+function addCompute(r,x,y,z){const comp=new THREE.Group();comp.position.set(x,y,z);r.g.add(comp);
+ r.B(box(.19,.07,.17,M(0x3a4048,{metalness:.7,roughness:.35}),0,0,0,comp));for(let i=0;i<4;i++)r.B(box(.15,.01,.007,M(0x2a2e33),0,.04,-.05+i*.033,comp));
+ r.cport=new THREE.Vector3(x,y,z);}
+function finish(r){r.g.updateMatrixWorld(true);const wp=new THREE.Vector3();
+ C.forEach(c=>{const grp=new THREE.Group();r.parts[c.id].meshes.forEach(m=>{m.getWorldPosition(wp);const a=r.g.worldToLocal(wp.clone()),b=r.cport;
+   const mid=new THREE.Vector3((a.x+b.x)/2,Math.max(a.y,b.y)+.05,(a.z+b.z)/2);
+   grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,b]),24,.008,6,false),M(col(c.id),{emissive:new THREE.Color(col(c.id)),emissiveIntensity:.6})));});
+  r.g.add(grp);r.parts[c.id].cable=grp;r.parts[c.id].ranges.forEach(g=>g.visible=false);});
+ r.body.forEach(o=>o.userData.mat=o.material);}
+
+// --- Autonomous forklift (pallet stacker): drive unit at the front (+x), mast and forks at the rear (-x) ---
+{const r=mkBot('fork'),g=r.g,B=r.B,yb=M(0xf2a516,{roughness:.45}),mm=M(0x343a40,{metalness:.6});
+ B(box(1.0,1.05,1.0,yb,.25,.67,0,g));B(box(1.02,.12,1.02,dark,.25,.1,0,g));B(box(.9,.04,.9,dark,.25,1.21,0,g));
+ [[.55,.42],[.55,-.42]].forEach(([x,z])=>{const w=cyl(.18,.12,tire,x,.18,z,g,20);w.rotation.x=Math.PI/2;B(w);});
+ [-1.35,-.6].forEach(x=>[-.22,.22].forEach(z=>{const w=cyl(.04,.1,tire,x,.04,z,g,12);w.rotation.x=Math.PI/2;B(w);}));
+ B(box(.02,.04,.7,M(0x5aa9e6,{emissive:new THREE.Color(0x5aa9e6),emissiveIntensity:.6}),.76,.5,0,g));
+ [-.34,.34].forEach(z=>B(box(.08,2.1,.08,mm,-.3,1.05,z,g)));B(box(.1,.08,.76,mm,-.3,2.12,0,g));
+ B(box(.06,.55,.76,M(0xfab005),-.37,.38,0,g));[-.3,-.15,0,.15,.3].forEach(z=>B(box(.03,.5,.03,mm,-.38,.92,z,g)));B(box(.03,.03,.76,mm,-.38,1.18,0,g));
+ [-.22,.22].forEach(z=>B(box(1.15,.05,.12,mm,-.96,.06,z,g)));
+ const load=new THREE.Group();g.add(load);pallet(load,-.96,.09,0,.7);load.traverse(o=>{if(o.isMesh)r.body.push(o);});r.load=load;
+ addCompute(r,.45,1.27,-.25);
+ B(box(.2,.04,.2,mm,-.3,2.18,0,g));addLidar(r,-.3,2.24,0);
+ addDir(r,'bslidar',.77,.26,0,0,10,120,90,2.5,[.07,.06,.1]);
+ addDir(r,'bslidar',-.42,.2,0,Math.PI,4,120,90,2.5,[.07,.06,.1]);
+ addDir(r,'mono',.75,1.0,.5,-Math.PI/4,8,118,92,3,[.04,.04,.05]);addDir(r,'mono',.75,1.0,-.5,Math.PI/4,8,118,92,3,[.04,.04,.05]);
+ addDir(r,'mono',-.3,1.45,.4,-3*Math.PI/4,12,118,92,3,[.04,.04,.05]);addDir(r,'mono',-.3,1.45,-.4,3*Math.PI/4,12,118,92,3,[.04,.04,.05]);
+ addDir(r,'stereo',.77,.78,0,0,12,87,58,4,[.03,.03,.12],.5);
+ addDir(r,'stereo',-.42,1.28,0,Math.PI,28,110,80,3,[.03,.03,.12],.1);
+ addImu(r,.2,1.24,.3);finish(r);}
+
+// --- AMR cleaning vehicle (scrubber-drier): rounded housing, tank on top, brushes at the front, squeegee at the rear ---
+{const r=mkBot('clean'),g=r.g,B=r.B,wm=M(0xf1f3f5,{roughness:.4}),bm=M(0x339af0,{roughness:.45});
+ B(box(1.5,.7,.95,wm,0,.5,0,g));B(box(1.52,.08,.97,acc,0,.17,0,g));
+ B(box(1.1,.36,.85,bm,-.15,1.03,0,g));B(box(.32,.2,.85,wm,.58,.95,0,g));
+ [[.45,.48],[.45,-.48],[-.45,.48],[-.45,-.48]].forEach(([x,z])=>{const w=cyl(.16,.1,tire,x,.16,z,g,20);w.rotation.x=Math.PI/2;B(w);});
+ [-.22,.22].forEach(z=>B(cyl(.22,.05,M(0x495057),.55,.04,z,g,20)));B(cyl(.15,.02,M(0x868e96),.78,.03,-.42,g,16));
+ B(box(.08,.06,1.15,M(0x212529),-.85,.04,0,g));[-.4,.4].forEach(z=>B(box(.12,.12,.04,mm2(),-.8,.12,z,g)));
+ for(let k=0;k<10;k++){const ang=k*Math.PI/5,x=Math.cos(ang)*.77,z=Math.sin(ang)*.5;const u=cyl(.025,.02,M(0x212529),x,.3,z,g,12);u.rotation.z=Math.PI/2;u.rotation.y=-ang;B(u);}
+ [-.3,.3].forEach(z=>B(box(.05,.02,.05,M(0xfab005),.7,.14,z,g)));
+ B(box(.02,.04,.6,M(0x5aa9e6,{emissive:new THREE.Color(0x5aa9e6),emissiveIntensity:.6}),.76,.45,0,g));
+ addCompute(r,.56,1.09,-.25);
+ B(cyl(.03,.22,wm,.38,1.3,0,g,10));addLidar(r,.38,1.45,0);
+ addDir(r,'bslidar',.77,.24,.38,-D(30),12,120,90,2.5,[.07,.06,.1]);addDir(r,'bslidar',.77,.24,-.38,D(30),12,120,90,2.5,[.07,.06,.1]);
+ [[.73,.46,-Math.PI/4],[.73,-.46,Math.PI/4],[-.73,.46,-3*Math.PI/4],[-.73,-.46,3*Math.PI/4]].forEach(([x,z,ry])=>addDir(r,'mono',x,.86,z,ry,10,118,92,3,[.04,.04,.05]));
+ addDir(r,'stereo',.77,.6,0,0,20,87,58,4,[.03,.03,.12],.5);
+ addDir(r,'stereo',-.72,1.0,0,Math.PI,30,110,80,3,[.03,.03,.12],.1);
+ addImu(r,0,.87,.3);finish(r);}
+function mm2(){return M(0x343a40,{metalness:.5});}
 
 // ===== UI =====
 const rail=document.getElementById('rail'),info=document.getElementById('info'),envtag=document.getElementById('envtag');
@@ -323,7 +314,7 @@ const hA=document.createElement('h2');hA.textContent='Applications ('+APPS.lengt
 APPS.forEach(a=>{const b=document.createElement('button');b.className='it app-it';b.setAttribute('aria-pressed','false');
  b.innerHTML='<span class="d"></span><span class="n"></span><span class="q"></span><span class="s"></span>';
  b.querySelector('.n').textContent=a.n;b.querySelector('.s').textContent=a.s;b.onclick=()=>setApp(a.id);a.b=b;rail.appendChild(b);});
-const hS=document.createElement('h2');hS.textContent='Sensors (10 ports, same in both apps)';rail.appendChild(hS);
+const hS=document.createElement('h2');hS.textContent='Sensors (10 ports, same kit, placed per app)';rail.appendChild(hS);
 const allB=document.createElement('button');allB.className='it';allB.setAttribute('aria-pressed','true');
 allB.innerHTML='<span class="d" style="--c:var(--accent)"></span><span class="n all">Show full robot</span><span class="q"></span><span class="s">All sensors + cabling to compute</span>';
 allB.onclick=()=>select(null);rail.appendChild(allB);
@@ -335,30 +326,30 @@ const hN=document.createElement('div');hN.className='na-h';hN.textContent='Not r
 [['Machine vision / GigE','Qty 0'],['Radar','Qty 0'],['RTK GNSS','Qty 0']].forEach(([a,b])=>{const d=document.createElement('div');d.className='nr';d.innerHTML='<span></span><span></span>';d.children[0].textContent=a;d.children[1].textContent=b;rail.appendChild(d);});
 
 const ghost=M(0xb8c2c8,{transparent:true,opacity:.15,depthWrite:false});
-body.forEach(o=>o.userData.mat=o.material);
 const PN={gmsl:'GMSL2 (4 mono + 2 stereo = 6 used: 500R has only 4, 700DR has 8)',eth:'Ethernet (3 LiDARs: 500R has only 2, 700DR 3 of 3)',rs232:'RS-232 (1 on both models)'};
 function showInfo(){const a=APPS.find(x=>x.id===app),c=C.find(x=>x.id===sel);
  if(!c){info.innerHTML='<b></b><em style="font-style:normal"></em><i></i><span></span>';info.querySelector('b').textContent=a.n;
   info.querySelector('em').textContent=a.d;info.querySelector('i').textContent='Add-ons (not sensors): '+a.add;
   info.querySelector('span').textContent='Select a sensor to see its range \u00b7 drag to orbit';return;}
  info.innerHTML='<b></b><span></span><br><em style="font-style:normal"></em><i></i>';info.querySelector('b').textContent=c.n+' (Qty '+c.q+')';
- info.querySelector('span').textContent=c.s+' \u00b7 '+c.mount;info.querySelector('em').textContent=c.r;info.querySelector('i').textContent='Port: '+PN[c.port];}
+ info.querySelector('span').textContent=c.s+' \u00b7 '+c.mount[app];info.querySelector('em').textContent=c.r;info.querySelector('i').textContent='Port: '+PN[c.port];}
 function setApp(id){app=id;APPS.forEach(a=>a.b.setAttribute('aria-pressed',a.id===id));
- Object.keys(envs).forEach(k=>envs[k].visible=k===id);Object.keys(addOn).forEach(k=>addOn[k].visible=k===id);
+ Object.keys(envs).forEach(k=>envs[k].visible=k===id);Object.keys(BOT).forEach(k=>BOT[k].g.visible=k===id);cur=BOT[id];
  document.querySelectorAll('#cmpT tr.app-row').forEach(r=>r.classList.remove('hl'));const ar=document.getElementById('r-a-'+id);if(ar)ar.classList.add('hl');floorM.color.setHex(envs[id].userData.floor);
- const a=APPS.find(x=>x.id===id);envtag.innerHTML='Environment: <b></b>';envtag.querySelector('b').textContent=a.env;showInfo();}
+ const a=APPS.find(x=>x.id===id);envtag.innerHTML='Environment: <b></b>';envtag.querySelector('b').textContent=a.env;select(sel);}
 function select(id){sel=id;allB.setAttribute('aria-pressed',!id);
  document.querySelectorAll('#cmpT tr.hl').forEach(r=>r.classList.remove('hl'));
- C.forEach(c=>{const on=c.id===id;c.b.setAttribute('aria-pressed',on);parts[c.id].range.visible=on;parts[c.id].cable.visible=!id||on;
-  parts[c.id].meshes.forEach(m=>m.visible=!id||on);if(on){const row=document.getElementById('r-'+c.port);if(row)row.classList.add('hl');}});
- body.forEach(o=>o.material=id?ghost:o.userData.mat);const ar=document.getElementById('r-a-'+app);if(ar)ar.classList.add('hl');showInfo();}
-setApp(APPS[0].id);select(null);
+ Object.values(BOT).forEach(b=>C.forEach(c=>{const on=c.id===id&&b===cur;b.parts[c.id].ranges.forEach(g=>g.visible=on);b.parts[c.id].cable.visible=!id||c.id===id;
+  b.parts[c.id].meshes.forEach(m=>m.visible=!id||c.id===id);}));
+ C.forEach(c=>{const on=c.id===id;c.b.setAttribute('aria-pressed',on);if(on){const row=document.getElementById('r-'+c.port);if(row)row.classList.add('hl');}});
+ Object.values(BOT).forEach(b=>b.body.forEach(o=>o.material=id?ghost:o.userData.mat));const ar=document.getElementById('r-a-'+app);if(ar)ar.classList.add('hl');showInfo();}
+setApp(APPS[0].id);
 
 const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let dn;
 cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
 cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=cv.getBoundingClientRect();
  mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
- const hit=ray.intersectObjects([].concat(...C.map(c=>parts[c.id].meshes.filter(m=>m.visible))))[0];if(hit)select(hit.object.userData.id);});
+ const hit=ray.intersectObjects([].concat(...C.map(c=>cur.parts[c.id].meshes.filter(m=>m.visible))))[0];if(hit)select(hit.object.userData.id);});
 
 function rs(){R.setSize(vp.clientWidth,vp.clientHeight,false);cam.aspect=vp.clientWidth/vp.clientHeight;cam.updateProjectionMatrix();}
 new ResizeObserver(rs).observe(vp);rs();
@@ -368,16 +359,14 @@ const clk=new THREE.Clock();let t=0;
  // shuttle x=-4 <-> +4 and turn round at each end (forks / squeegee at the rear).
  // Forklift: picks the pallet at the left lane, carries it, turns at the dock end and sets it down forks-first.
  const cyc=(t*.05)%2,seg=cyc<1?cyc:2-cyc,mvp=Math.min(1,Math.max(0,(seg-.15)/.7)),e=mvp*mvp*(3-2*mvp);
- bot.position.x=-4+e*8;bot.position.z=0;
- {const cl=v=>Math.min(1,Math.max(0,v)),u=(cyc+.15)%2;let rot=0;
-  if(cyc>=.85&&cyc<=1.15)rot=Math.PI*cl((cyc-.85)/.3);else if(cyc>1.15&&cyc<1.85)rot=Math.PI;else if(u<.3)rot=Math.PI*(1+u/.3);
-  bot.rotation.y=rot;}
- {const carry=cyc>=.15&&cyc<1.15;addOn.fork.userData.load.visible=carry;anim.pickup.visible=!carry;anim.drop.visible=cyc>=1.15||cyc<.85;}
- {const x0=-4.7,x1=cyc<1?bot.position.x-.8:3.2;anim.wet.visible=x1>x0;anim.wet.scale.x=Math.max(.01,x1-x0);anim.wet.position.x=(x0+x1)/2;}
+ const bx=-4+e*8;let rot=0;
+ {const cl=v=>Math.min(1,Math.max(0,v)),u=(cyc+.15)%2;
+  if(cyc>=.85&&cyc<=1.15)rot=Math.PI*cl((cyc-.85)/.3);else if(cyc>1.15&&cyc<1.85)rot=Math.PI;else if(u<.3)rot=Math.PI*(1+u/.3);}
+ Object.values(BOT).forEach(b=>{b.g.position.set(bx,0,0);b.g.rotation.y=rot;b.sw.rotation.y-=dt*4;if(b.imuG.visible)b.imuG.rotation.y=Math.sin(t)*.2;});
+ {const carry=cyc>=.15&&cyc<1.15;BOT.fork.load.visible=carry;anim.pickup.visible=!carry;anim.drop.visible=cyc>=1.15||cyc<.85;}
+ {const x0=-4.8,x1=cyc<1?bx-.85:3.15;anim.wet.visible=x1>x0;anim.wet.scale.x=Math.max(.01,x1-x0);anim.wet.position.x=(x0+x1)/2;}
  anim.forEach(fn=>fn(t));
- parts.lidar.range.userData.sw.rotation.y-=dt*4;
- if(parts.imu.range.visible)parts.imu.range.rotation.y=Math.sin(t)*.2;
- ctl.target.x+=(bot.position.x*.6-ctl.target.x)*.02;
+ ctl.target.x+=(bx*.6-ctl.target.x)*.02;
  ctl.update();R.render(S,cam);requestAnimationFrame(loop);})();
 })();
 </script>
