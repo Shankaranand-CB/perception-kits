@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outdoor PG1 (2 Ports) &#x2014; Automated Robot Pollination in Greenhouses</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#eef1ec;--panel:#fff;--ink:#18211a;--muted:#5d6a60;--line:#d5dcd3;--accent:#1f6fb2;--sel:#e7efe4;--scene:#e3e8df;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1410;--panel:#161d17;--ink:#e2eae2;--muted:#8fa093;--line:#26312a;--accent:#5aa9e6;--sel:#1e2a20;--scene:#172019;color-scheme:dark}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 32px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,42px);line-height:1;margin:4px 0 0}
+h2{font-family:var(--display);font-size:22px;margin:0 0 8px}
+.pg{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
+.pg b{color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.vp{position:relative;height:clamp(440px,66vh,700px);border-radius:6px;overflow:hidden;background:var(--scene);border:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.info{position:absolute;left:10px;top:10px;max-width:min(350px,calc(100% - 20px));font-size:12.5px;background:rgba(15,20,16,.86);color:#e8efe8;padding:8px 10px;border-radius:4px}
+.info b{display:block;font-family:var(--display);font-size:17px;font-weight:600}
+.info span{font-family:var(--mono);font-size:11px;color:#a9c7a0}
+.info i{display:block;font-style:normal;margin-top:4px;font-family:var(--mono);font-size:11px;color:#9fd0ff}
+.envtag{position:absolute;left:10px;bottom:10px;background:rgba(15,20,16,.86);color:#fff;font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:4px}
+.envtag b{color:#8fd88f;font-weight:600}
+.rail{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:auto;max-height:clamp(440px,66vh,700px)}
+.rail h2{font-size:19px;margin:8px 8px 4px}
+.it{all:unset;box-sizing:border-box;display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d n q" ". s s";gap:2px 10px;align-items:center;padding:8px 10px;border-radius:4px;cursor:pointer;border-bottom:1px solid var(--line)}
+.it:hover{background:var(--sel)}
+.it[aria-pressed="true"]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.it:focus-visible{outline:2px solid var(--accent)}
+.d{grid-area:d;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.app-it .d{border-radius:50%;background:transparent;border:2px solid var(--accent)}
+.app-it[aria-pressed="true"] .d{background:var(--accent)}
+.n{grid-area:n;font-weight:600;font-size:14px;line-height:1.3}
+.s{grid-area:s;font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.35}
+.q{grid-area:q;font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;background:var(--accent);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.q:empty{display:none}
+.all{font-weight:500;color:var(--accent)}
+.na-h{margin:8px 8px 2px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nr{padding:4px 10px 4px 32px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.card p.lead{margin:0 0 12px;font-size:14px}
+.best-chip{display:inline-block;background:#2b8a3e;color:#fff;font-weight:600;border-radius:12px;padding:2px 10px;font-size:13px}
+.tw{overflow-x:auto}
+.cmpT{--tbg:#ffffff;--tline:#c4cec3;--tgrp:#e6ece5;--tink:#16201a;--bestbg:rgba(47,158,68,.13);--appbg:rgba(31,111,178,.12);
+ width:100%;min-width:680px;border-collapse:separate;border-spacing:0;background:var(--tbg);color:var(--tink);border:1px solid var(--tline);border-radius:6px;font-size:13.5px}
+@media (prefers-color-scheme:dark){.cmpT{--tbg:#1f2823;--tline:#44564a;--tgrp:#2a352e;--tink:#eef4ee;--bestbg:rgba(90,200,110,.17);--appbg:rgba(90,169,230,.18)}}
+.cmpT th{background:#1f3864;color:#fff;text-align:left;padding:10px 12px;vertical-align:bottom;border-right:1px solid #33507f}
+.cmpT th .dn{display:block;font-family:var(--display);font-size:18px;font-weight:700;line-height:1.1}
+.cmpT th .ds{display:block;font-family:var(--mono);font-size:11px;font-weight:400;opacity:.85}
+.cmpT th.best{background:#2b8a3e;border-right-color:#2b8a3e}
+.cmpT th .rec{display:inline-block;margin-bottom:4px;background:#fff;color:#2b8a3e;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:3px;padding:1px 6px}
+.cmpT td{padding:9px 12px;border-top:1px solid var(--tline);border-right:1px solid var(--tline);vertical-align:top;background:var(--tbg)}
+.cmpT td:last-child,.cmpT th:last-child{border-right:0}
+.cmpT td.best{background:var(--bestbg);border-left:2px solid #2f9e44;border-right:2px solid #2f9e44}
+.cmpT tr:last-child td.best{border-bottom:2px solid #2f9e44}
+.cmpT tr.grp td{background:var(--tgrp);font-family:var(--display);font-size:16px;font-weight:700;padding:6px 12px}
+.cmpT tr.grp td.best{background:var(--bestbg)}
+.cmpT tr.verdict td{font-weight:600;border-top:2px solid var(--tline)}
+.cmpT tr.tot td{font-weight:700;border-top:2px solid var(--tline);background:var(--tgrp)}
+.app{display:flex;align-items:center;gap:8px;margin:2px 0}
+.app .dot{width:11px;height:11px;border-radius:2px;background:var(--c);flex:none}
+.app .qty{margin-left:auto;font-family:var(--mono);font-weight:700;white-space:nowrap}
+.need{display:block;margin-top:4px;font-family:var(--mono);font-size:11.5px;opacity:.75}
+.cell b{display:block;font-weight:600}
+.kq{font-family:var(--mono);font-weight:700;font-size:15px}
+.pill{display:inline-block;margin-top:5px;font-family:var(--mono);font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px}
+.ok .pill{background:#d3f0d6;color:#1e6b2c}.bad .pill{background:#fbd5d5;color:#a61e1e}.warn .pill{background:#fde6c4;color:#8a4b00}.na .pill{background:#e4e7e4;color:#4b554e}
+@media (prefers-color-scheme:dark){.ok .pill{background:#1f4d29;color:#bff0c8}.bad .pill{background:#5a2020;color:#ffd0d0}.warn .pill{background:#5a3c12;color:#ffdca8}.na .pill{background:#38423b;color:#cfd8d1}}
+.cmpT tr.hl td{box-shadow:inset 0 0 0 9999px rgba(31,111,178,.14)}
+.legend{margin-top:10px;font-size:12.5px;color:var(--muted)}
+</style>
+</head><body>
+<div class="wrap">
+  <header><div class="eyebrow">Outdoor Field Robots &amp; UGVs &#xb7; Port Group O1 &#xb7; Orin NX &#xb7; Recommended: HyperEdge 500R</div>
+   <h1>Automated Robot Pollination in Greenhouses</h1>
+   <div class="pg">Port group: <b>2 ports</b> &#xb7; 2&#xd7; Stereo camera</div></header>
+  <section class="stage">
+    <div class="vp" id="vp"><canvas id="c" aria-label="3D pipe-rail pollination robot with two stereo depth cameras working between tomato rows in a greenhouse"></canvas>
+      <div class="info" id="info"></div><div class="envtag" id="envtag"></div></div>
+    <aside class="rail" id="rail"></aside>
+  </section>
+
+  <section class="card">
+    <h2>Port group sensors &#x2014; 2 ports</h2>
+    <p class="lead">Sensors from the Port Group column, with the model, mounting and the compute port each one uses.</p>
+    <div class="tw"><table class="cmpT" id="kitT"></table></div>
+  </section>
+
+  <section class="card">
+    <h2>Compute comparison &#x2014; HyperEdge 500R vs 700DR</h2>
+    <p class="lead">Best fit: <span class="best-chip">HyperEdge 500R</span> &#xb7; the 2 stereo cameras use 2 of its 4 GMSL2 ports and no Ethernet is needed. It takes the Orin NX this app needs (Carrier Board 1), and the pollination arm and end-effector fit on CAN and digital out. The 700DR also fits, but most of its ports would sit unused. Only sensor and end-effector ports are compared.</p>
+    <div class="tw"><table class="cmpT" id="cmpT"></table></div>
+    <div class="legend">Green column = recommended compute &#xb7; &#x2713; fits &#xb7; ! fits with a limit &#xb7; &#x2717; does not fit &#xb7; &#x2013; not required</div>
+  </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+// ===== Applications in this port group (one so far; add more here and they get their own button + scene) =====
+const APPS=[
+ {id:'poll',n:'Automated Robot Pollination in Greenhouses',s:'Greenhouse \u00b7 Orin NX \u00b7 High AI',d:'Robotic pollination of flowering crops (tomato, pepper, strawberry) in controlled greenhouse environments. Detects open flowers and pollinates each one.',env:'Glass greenhouse with tomato rows, heating-pipe rails, a central path, a trolley and a grower',add:'Pipe-rail trolley, lifting mast, 3-axis arm, pollination end-effector (vibration / air pulse)'}
+];
+// ===== Port group sensors =====
+const C=[
+ {id:'canopy',q:1,n:'Stereo camera \u2014 canopy / flower detection',s:'RealSense D457 \u00b7 GMSL2',port:'gmsl',mount:'Side of the lifting mast, facing the crop row, tilted 10\u00b0 down; rides up and down with the mast',r:'Finds open flowers and trusses in the row and gives their 3D position. Works ~0.6\u20131.5 m from the canopy (row is ~0.7 m away); active IR keeps depth stable on leaves under bright or diffuse greenhouse light. ~87\u00b0 \u00d7 58\u00b0.',c:'#ae3ec9'},
+ {id:'tool',q:1,n:'Stereo camera \u2014 end-effector (eye-in-hand)',s:'RealSense D457 \u00b7 GMSL2',port:'gmsl',mount:'On the arm forearm, ~0.55 m behind the pollinator tip, looking along the arm',r:'Final alignment of the pollinator on the selected flower and a check that the flower was visited. Mounted back from the tip so the flower stays beyond the D457 minimum depth (~0.5 m).',c:'#1c7ed6'}
+];
+const PORTNAME={eth:'Ethernet (M12)',gmsl:'GMSL2 (Fakra-Z)',rs232:'RS-232'};
+{const T=document.getElementById('kitT');
+ T.innerHTML='<thead><tr><th><span class="dn">Sensor</span><span class="ds">Model</span></th><th><span class="dn">Qty</span></th><th><span class="dn">Mounting</span></th><th><span class="dn">Compute port</span></th></tr></thead>';
+ const tb=document.createElement('tbody');T.appendChild(tb);
+ C.forEach(c=>{const tr=document.createElement('tr');
+  const t0=document.createElement('td');const dv=document.createElement('div');dv.className='app';dv.innerHTML='<span class="dot"></span><span></span>';dv.querySelector('.dot').style.setProperty('--c',c.c);dv.children[1].textContent=c.n;t0.appendChild(dv);
+  const n=document.createElement('span');n.className='need';n.textContent=c.s;t0.appendChild(n);
+  const t1=document.createElement('td');t1.innerHTML='<span class="kq"></span>';t1.firstChild.textContent=c.q;
+  const t2=document.createElement('td');t2.textContent=c.mount;const t3=document.createElement('td');t3.textContent=c.q+' \u00d7 '+PORTNAME[c.port];
+  tr.append(t0,t1,t2,t3);tb.appendChild(tr);});
+ const tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td>Total sensor ports</td><td><span class="kq">2</span></td><td>Matches the Port Group column</td><td>2 \u00d7 GMSL2</td>';tb.appendChild(tr);}
+
+// ===== Compute comparison =====
+const DEV=[{id:'500r',n:'HyperEdge 500R',d:'Automotive \u00b7 IP67 \u00b7 170\u00d7150\u00d765 mm'},{id:'700dr',n:'HyperEdge 700DR',d:'Automotive \u00b7 IP67 \u00b7 220\u00d7160\u00d765 mm'}];
+const BEST='500r';
+const ROWS=[
+ {g:'Compute module'},
+ {id:'som',app:[['Orin NX (High AI)',1,'_x']],need:'Sheet: Recommended SOM = Orin NX',
+  c:{'500r':['ok','Carrier Board 1 for Orin Nano / NX','Supported'],'700dr':['ok','Carrier Board 1 for Orin Nano / NX','Supported']}},
+ {g:'Cameras'},
+ {id:'gmsl',app:[['Stereo D457 (canopy)',1,'canopy'],['Stereo D457 (end-effector)',1,'tool']],need:'Needs 2 \u00d7 GMSL2',
+  c:{'500r':['ok','4\u00d7 GMSL2, Fakra-Z (1\u00d7 HyperLink)','2 used, 2 spare'],'700dr':['ok','8\u00d7 GMSL2, Fakra-Z (2\u00d7 HyperLink)','2 used, 6 spare']}},
+ {g:'LiDAR'},
+ {id:'eth',app:[['LiDAR',0,'_x']],need:'Not required (robot runs on fixed heating-pipe rails)',
+  c:{'500r':['na','2\u00d7 Ethernet, M12 X-coded','Both spare'],'700dr':['na','3\u00d7 Ethernet, M12 X-coded','All spare']}},
+ {g:'Radar'},
+ {id:'radar',app:[['Radar',0,'_x']],need:'Not required',
+  c:{'500r':['na','Ethernet / CAN','Not required'],'700dr':['na','Ethernet / CAN','Not required']}},
+ {g:'Navigation sensors'},
+ {id:'nav',app:[['GNSS / IMU',0,'_x']],need:'Not required indoors on rails (rail position from wheel encoder)',
+  c:{'500r':['na','RS-232 + GNSS M.2 slot','Not required'],'700dr':['na','RS-232 + GNSS M.2 slot','Not required']}},
+ {g:'App add-ons (not in the kit)'},
+ {id:'a-poll',app:[['Arm + mast drives',1,'_x'],['Pollination end-effector',1,'_x']],need:'Needs CAN + 1 \u00d7 digital out',
+  c:{'500r':['ok','2\u00d7 CAN, 2 DO','Fits'],'700dr':['ok','2\u00d7 CAN, 2 DO','Fits']}},
+ {verdict:1,app:'Overall fit for this port group',
+  c:{'500r':['ok','','Fits both sensor ports \u00b7 smallest option'],'700dr':['warn','','Fits, but larger than needed']}}
+];
+const ICON={ok:'\u2713',warn:'!',bad:'\u2717',na:'\u2013'};
+const colOf=k=>(C.find(x=>x.id===k)||{c:'#868e96'}).c;
+{const T=document.getElementById('cmpT');const tr=document.createElement('tr');const th0=document.createElement('th');th0.style.width='36%';
+ th0.innerHTML='<span class="dn">Need</span><span class="ds">Sensor and quantity</span>';tr.appendChild(th0);
+ DEV.forEach(d=>{const th=document.createElement('th');if(d.id===BEST)th.className='best';
+  th.innerHTML=(d.id===BEST?'<span class="rec">RECOMMENDED</span>':'')+'<span class="dn"></span><span class="ds"></span>';
+  th.querySelector('.dn').textContent=d.n;th.querySelector('.ds').textContent=d.d;tr.appendChild(th);});
+ const h=document.createElement('thead');h.appendChild(tr);T.appendChild(h);const TB=document.createElement('tbody');T.appendChild(TB);
+ ROWS.forEach(r=>{const tr=document.createElement('tr');
+  if(r.g){tr.className='grp';const td=document.createElement('td');td.textContent=r.g;tr.appendChild(td);
+   DEV.forEach(d=>{const t=document.createElement('td');if(d.id===BEST)t.className='best';tr.appendChild(t);});TB.appendChild(tr);return;}
+  if(r.id)tr.id='r-'+r.id;if(r.verdict)tr.className='verdict';
+  const td0=document.createElement('td');
+  if(r.verdict)td0.textContent=r.app;
+  else{r.app.forEach(([l,q,k])=>{const d=document.createElement('div');d.className='app';d.innerHTML='<span class="dot"></span><span></span><span class="qty"></span>';
+    d.querySelector('.dot').style.setProperty('--c',colOf(k));d.children[1].textContent=l;d.querySelector('.qty').textContent='Qty '+q;td0.appendChild(d);});
+   const n=document.createElement('span');n.className='need';n.textContent=r.need;td0.appendChild(n);}
+  tr.appendChild(td0);
+  DEV.forEach(d=>{const [st,port,res]=r.c[d.id];const td=document.createElement('td');td.className='cell '+st+(d.id===BEST?' best':'');
+   if(port){const b=document.createElement('b');b.textContent=port;td.appendChild(b);}
+   const p=document.createElement('span');p.className='pill';p.textContent=ICON[st]+' '+res;td.appendChild(p);tr.appendChild(td);});
+  TB.appendChild(tr);});}
+
+// ===== 3D scene =====
+const vp=document.getElementById('vp'),cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.05,200);cam.position.set(4.2,3.4,4.6);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(0,1.0,-.4);ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=1.5;ctl.maxDistance=24;
+S.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());
+S.add(new THREE.HemisphereLight(0xf2f4f8,0x40444a,.85));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(4,10,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});S.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.2},o||{}));
+const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;};
+const cyl=(r,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s||20),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;};
+const D=THREE.MathUtils.degToRad;
+const floorM=M(0x8f969d,{roughness:.95});
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(24,16),floorM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const grey=M(0x6c757d,{metalness:.4}),steel=M(0xadb5bd,{metalness:.6,roughness:.35}),white=M(0xf1f3f5,{roughness:.5}),skin=M(0xe0b896),
+ stemM=M(0x4c7a34,{roughness:.8}),leafM=M(0x2f7d32,{roughness:.75}),flowerM=M(0xffd43b,{emissive:new THREE.Color(0xffd43b),emissiveIntensity:.25}),doneM=M(0xf59f00,{emissive:new THREE.Color(0xf59f00),emissiveIntensity:.35}),
+ fruitG=M(0x82c91e,{roughness:.4}),fruitR=M(0xe03131,{roughness:.35}),pipeM=M(0xced4da,{metalness:.8,roughness:.25}),glass=M(0xd0ebff,{transparent:true,opacity:.12,roughness:.05,metalness:.1}),frameM=M(0xe9ecef,{metalness:.6});
+function person(g,x,z,c){cyl(.17,1.0,c,x,.85,z,g,14);const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),skin);hd.position.set(x,1.5,z);hd.castShadow=true;g.add(hd);
+ cyl(.06,.5,M(0x343a40),x-.07,.25,z,g,8);cyl(.06,.5,M(0x343a40),x+.07,.25,z,g,8);}
+const envs={},anim=[];const flowers=[];
+function mkEnv(id,floor){const g=new THREE.Group();g.visible=false;g.userData.floor=floor;S.add(g);envs[id]=g;return g;}
+
+// Greenhouse: robot rides the heating pipes (x -4.5..+4.5, z=+/-0.28) between two tomato rows (plant faces at z=+/-0.85)
+{const g=mkEnv('poll',0xdedad0);
+ // heating-pipe rail pair in this path + neighbouring paths
+ [-2.6,0,2.6].forEach(zc=>[-.28,.28].forEach(dz=>{const p=cyl(.025,11,pipeM,0,.1,zc+dz,g,10);p.rotation.z=Math.PI/2;}));
+ // concrete path at the head end
+ box(1.4,.02,6.6,M(0xbfc3c7,{roughness:.95}),-5.4,.01,0,g);
+ // crop rows (substrate slab + stems + leaves + trusses with flowers / fruit)
+ [-1.1,1.1,-3.7,3.7].forEach((zr,ri)=>{box(10,.12,.25,M(0xf1f3f5),0,.32,zr,g);[-.5,.5].forEach(()=>{});
+  for(let i=0;i<20;i++){const x=-4.75+i*.5,zz=zr+(i%2?.06:-.06);
+   cyl(.012,2.4,stemM,x,1.6,zz,g,6);
+   for(let k=0;k<5;k++){const lf=box(.34,.012,.14,leafM,x+(k%2?.13:-.13),1.0+k*.38,zz,g);lf.rotation.y=k*1.1;lf.rotation.z=(k%2?-.35:.35);}
+   if(Math.abs(zr)<2){ // working rows: flower trusses facing the path, fruit lower down
+    const side=zr<0?1:-1;
+    [1.05,1.45].forEach((h,k)=>{for(let j=0;j<3;j++){const f=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),flowerM);
+      f.position.set(x-.05+j*.05,h+j*.03,zz+side*.12);g.add(f);if(zr<0&&k===0)flowers.push(f);}});
+    [.7,.85].forEach((h,k)=>{const fr=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),k?fruitG:fruitR);fr.position.set(x+.04,h,zz+side*.1);fr.castShadow=true;g.add(fr);});}}});
+ // greenhouse frame + glass roof (Venlo style)
+ [-5,-2.5,0,2.5,5].forEach(x=>[-4.6,4.6].forEach(z=>box(.06,3.6,.06,frameM,x,1.8,z,g)));
+ [-4.6,4.6].forEach(z=>box(10.2,.06,.06,frameM,0,3.6,z,g));
+ [-1,1].forEach(s=>{const r=box(10.2,.02,4.75,glass,0,4.15,s*2.3,g);r.rotation.x=s*.24;r.castShadow=false;});
+ // harvest trolley + grower on the central path, clear of the rails
+ box(.9,.08,.55,M(0x868e96,{metalness:.5}),-5.4,.55,1.6,g);box(.5,.25,.35,M(0x40c057),-5.4,.72,1.6,g);
+ person(g,-5.3,-1.6,M(0x2f9e44));}
+
+// ===== Robot: pipe-rail trolley + lifting mast + side-reaching pollination arm =====
+const bot=new THREE.Group();S.add(bot);
+const shell=M(0xe9edf1,{roughness:.4}),dark=M(0x2b2f33,{metalness:.5}),acc=M(0x2f9e44,{roughness:.45});
+const body=[];const B=o=>{body.push(o);return o;};
+B(box(1.0,.18,.66,shell,0,.3,0,bot));B(box(1.02,.04,.68,acc,0,.2,0,bot));
+[[.36,.28],[.36,-.28],[-.36,.28],[-.36,-.28]].forEach(([x,z])=>{const w=cyl(.07,.05,M(0x495057,{metalness:.6}),x,.13,z,bot,20);w.rotation.x=Math.PI/2;B(w);B(box(.03,.12,.03,dark,x,.2,z,bot));});
+B(box(.02,.03,.4,M(0x40c057,{emissive:new THREE.Color(0x40c057),emissiveIntensity:.6}),.51,.33,0,bot));
+// compute (HyperEdge 500R) on the deck
+const comp=new THREE.Group();comp.position.set(-.25,.45,.15);bot.add(comp);
+B(box(.17,.07,.15,M(0x3a4048,{metalness:.7,roughness:.35}),0,0,0,comp));for(let i=0;i<4;i++)B(box(.15,.01,.007,M(0x2a2e33),0,.04,-.05+i*.033,comp));
+// lifting mast (towards the -z crop row) and carriage at truss height
+B(box(.08,1.7,.08,steel,0,1.24,-.18,bot));B(box(.12,.06,.12,dark,0,2.1,-.18,bot));
+const carH=1.18;B(box(.22,.16,.14,M(0x495057,{metalness:.5}),0,carH,-.18,bot));
+// arm: horizontal link reaching toward the row, wrist and pollinator tip
+const arm=new THREE.Group();arm.position.set(0,carH,-.26);bot.add(arm);
+B(box(.05,.05,.42,white,0,0,-.21,arm));B(cyl(.035,.06,dark,0,0,-.44,arm,14));
+const tip=new THREE.Group();tip.position.set(0,0,-.5);arm.add(tip);
+B(box(.04,.04,.1,M(0xfab005),0,0,-.03,tip));B(cyl(.006,.08,M(0x212529),0,0,-.12,tip,6)).rotation.x=Math.PI/2;
+
+const parts={};C.forEach(c=>parts[c.id]={meshes:[],range:null,cable:null});
+const sMat=c=>M(c,{emissive:new THREE.Color(c),emissiveIntensity:.3,roughness:.35});
+function P(id,o){parts[id].meshes.push(o);o.userData.id=id;return o;}
+const col=id=>C.find(x=>x.id===id).c;
+const rm=(c,op)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false});
+function frustum(hfov,vfov,len,c){const w=Math.tan(hfov/2)*len,h=Math.tan(vfov/2)*len;
+ const g=new THREE.BufferGeometry(),v=new Float32Array([0,0,0,len,h,w,len,h,-w,len,-h,-w,len,-h,w]);
+ g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3,0,3,4,0,4,1,1,2,3,1,3,4]);
+ const grp=new THREE.Group();grp.add(new THREE.Mesh(g,rm(c,.12)));grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:c})));return grp;}
+
+// Stereo 1: canopy camera on the mast carriage, facing the -z row, tilted 10 deg down
+{const o=new THREE.Group();o.position.set(.14,carH+.12,-.24);o.rotation.y=Math.PI/2;bot.add(o);
+ const st=new THREE.Group();st.rotation.z=-D(10);o.add(st);P('canopy',box(.03,.03,.12,sMat(col('canopy')),0,0,0,st));
+ const g=new THREE.Group();g.add(frustum(D(87),D(58),1.2,col('canopy')));g.add(frustum(D(87),D(58),.5,'#888'));st.add(g);parts.canopy.range=g;}
+// Stereo 2: eye-in-hand on the forearm, ~0.55 m behind the tip
+{const o=new THREE.Group();o.position.set(0,.06,.05);o.rotation.y=Math.PI/2;arm.add(o);
+ const st=new THREE.Group();st.rotation.z=-D(6);o.add(st);P('tool',box(.03,.03,.12,sMat(col('tool')),0,0,0,st));
+ const g=new THREE.Group();g.add(frustum(D(87),D(58),.9,col('tool')));g.add(frustum(D(87),D(58),.5,'#888'));st.add(g);parts.tool.range=g;}
+C.forEach(c=>parts[c.id].range.visible=false);
+bot.updateMatrixWorld(true);
+const cport=new THREE.Vector3(-.17,.45,.15);
+function cableTo(id){const grp=new THREE.Group();const wp=new THREE.Vector3();
+ parts[id].meshes.forEach(m=>{m.getWorldPosition(wp);const a=bot.worldToLocal(wp.clone());
+  const mid=new THREE.Vector3((a.x+cport.x)/2,Math.max(a.y,cport.y)+.08,(a.z+cport.z)/2);
+  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,cport]),24,.008,6,false),M(col(id),{emissive:new THREE.Color(col(id)),emissiveIntensity:.6})));});
+ bot.add(grp);return grp;}
+C.forEach(c=>parts[c.id].cable=cableTo(c.id));
+
+// ===== UI =====
+const rail=document.getElementById('rail'),info=document.getElementById('info'),envtag=document.getElementById('envtag');
+let sel=null,app=APPS[0].id;
+const hA=document.createElement('h2');hA.textContent='Applications ('+APPS.length+')';rail.appendChild(hA);
+APPS.forEach(a=>{const b=document.createElement('button');b.className='it app-it';b.setAttribute('aria-pressed','false');
+ b.innerHTML='<span class="d"></span><span class="n"></span><span class="q"></span><span class="s"></span>';
+ b.querySelector('.n').textContent=a.n;b.querySelector('.s').textContent=a.s;b.onclick=()=>setApp(a.id);a.b=b;rail.appendChild(b);});
+const hS=document.createElement('h2');hS.textContent='Sensors (2 ports)';rail.appendChild(hS);
+const allB=document.createElement('button');allB.className='it';allB.setAttribute('aria-pressed','true');
+allB.innerHTML='<span class="d" style="--c:var(--accent)"></span><span class="n all">Show full robot</span><span class="q"></span><span class="s">All sensors + cabling to compute</span>';
+allB.onclick=()=>select(null);rail.appendChild(allB);
+C.forEach(c=>{const b=document.createElement('button');b.className='it';b.style.setProperty('--c',c.c);b.setAttribute('aria-pressed','false');
+ b.innerHTML='<span class="d"></span><span class="n"></span><span class="q"></span><span class="s"></span>';
+ b.querySelector('.n').textContent=c.n;b.querySelector('.q').textContent='Qty '+c.q;b.querySelector('.s').textContent=c.s;
+ b.onclick=()=>select(sel===c.id?null:c.id);c.b=b;rail.appendChild(b);});
+const hN=document.createElement('div');hN.className='na-h';hN.textContent='Not required';rail.appendChild(hN);
+[['LiDAR','Qty 0'],['Mono camera','Qty 0'],['Radar','Qty 0'],['GNSS / IMU','Qty 0']].forEach(([a,b])=>{const d=document.createElement('div');d.className='nr';d.innerHTML='<span></span><span></span>';d.children[0].textContent=a;d.children[1].textContent=b;rail.appendChild(d);});
+
+const ghost=M(0xb8c2c8,{transparent:true,opacity:.15,depthWrite:false});
+body.forEach(o=>o.userData.mat=o.material);
+const PN={gmsl:'GMSL2 (2 used: 500R has 4, 700DR has 8)'};
+function showInfo(){const a=APPS.find(x=>x.id===app),c=C.find(x=>x.id===sel);
+ if(!c){info.innerHTML='<b></b><em style="font-style:normal"></em><i></i><span></span>';info.querySelector('b').textContent=a.n;
+  info.querySelector('em').textContent=a.d;info.querySelector('i').textContent='Add-ons (not sensors): '+a.add;
+  info.querySelector('span').textContent='Select a sensor to see its range \u00b7 drag to orbit';return;}
+ info.innerHTML='<b></b><span></span><br><em style="font-style:normal"></em><i></i>';info.querySelector('b').textContent=c.n+' (Qty '+c.q+')';
+ info.querySelector('span').textContent=c.s+' \u00b7 '+c.mount;info.querySelector('em').textContent=c.r;info.querySelector('i').textContent='Port: '+PN[c.port];}
+function setApp(id){app=id;APPS.forEach(a=>a.b.setAttribute('aria-pressed',a.id===id));
+ Object.keys(envs).forEach(k=>envs[k].visible=k===id);floorM.color.setHex(envs[id].userData.floor);
+ const a=APPS.find(x=>x.id===id);envtag.innerHTML='Environment: <b></b>';envtag.querySelector('b').textContent=a.env;showInfo();}
+function select(id){sel=id;allB.setAttribute('aria-pressed',!id);
+ document.querySelectorAll('#cmpT tr.hl').forEach(r=>r.classList.remove('hl'));
+ C.forEach(c=>{const on=c.id===id;c.b.setAttribute('aria-pressed',on);parts[c.id].range.visible=on;parts[c.id].cable.visible=!id||on;
+  parts[c.id].meshes.forEach(m=>m.visible=!id||on);if(on){const row=document.getElementById('r-'+c.port);if(row)row.classList.add('hl');}});
+ body.forEach(o=>o.material=id?ghost:o.userData.mat);showInfo();}
+setApp(APPS[0].id);select(null);
+
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let dn;
+cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=cv.getBoundingClientRect();
+ mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);
+ const hit=ray.intersectObjects([].concat(...C.map(c=>parts[c.id].meshes.filter(m=>m.visible))))[0];if(hit)select(hit.object.userData.id);});
+
+function rs(){R.setSize(vp.clientWidth,vp.clientHeight,false);cam.aspect=vp.clientWidth/vp.clientHeight;cam.updateProjectionMatrix();}
+new ResizeObserver(rs).observe(vp);rs();
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clk=new THREE.Clock();let t=0;
+(function loop(){const dt=Math.min(clk.getDelta(),.05);if(!still)t+=dt;
+ // stop-and-go along the rails: drive to the next plant, buzz the flowers on that plant, mark them visited, move on
+ const step=.5,period=3.2,ph=(t%period)/period,idx=Math.floor(t/period)%19,mv2=Math.min(1,ph/.35),e2=mv2*mv2*(3-2*mv2);
+ bot.position.x=-4.75+(idx+e2)*step-.0;bot.position.z=0;
+ const working=ph>.4&&ph<.9;tip.position.z=-.5-(working?.04+.01*Math.sin(t*90):0);
+ flowers.forEach(f=>{if(Math.abs(f.position.x-(bot.position.x))<.12&&working&&ph>.8)f.material=doneM;});
+ if(idx===0&&ph<.05)flowers.forEach(f=>f.material=flowerM);
+ anim.forEach(fn=>fn(t));
+ ctl.target.x+=(bot.position.x*.6-ctl.target.x)*.02;
+ ctl.update();R.render(S,cam);requestAnimationFrame(loop);})();
+})();
+</script>
+</body></html>
