@@ -72,6 +72,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 @media (prefers-color-scheme:dark){.ok .pill{background:#1f4d29;color:#bff0c8}.bad .pill{background:#5a2020;color:#ffd0d0}.warn .pill{background:#5a3c12;color:#ffdca8}.na .pill{background:#38423b;color:#cfd8d1}}
 .cmpT tr.hl td{box-shadow:inset 0 0 0 9999px rgba(31,111,178,.14)}
 .legend{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.tele{position:absolute;right:10px;bottom:10px;max-width:min(330px,calc(100% - 20px));background:rgba(15,20,16,.86);color:#e8efe8;font-family:var(--mono);font-size:11px;line-height:1.45;padding:7px 10px;border-radius:4px;white-space:pre-line}
+.tele b{display:block;font-family:var(--display);font-size:15px;font-weight:600;color:#8fd88f}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 18px;margin:0;font-size:13px}
+.spec div{border-top:1px solid var(--line);padding-top:6px}.spec b{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);font-weight:400;text-transform:uppercase;letter-spacing:.05em}
 </style>
 </head><body>
 <div class="wrap">
@@ -79,9 +83,21 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
    <h1>Autonomous Mobile Manipulator / Cobot</h1>
    <div class="pg">Port group: <b>5 ports</b> &#xb7; 1&#xd7; LiDAR 360&#xb0; + 3&#xd7; Stereo camera + 1&#xd7; IMU</div></header>
   <section class="stage">
-    <div class="vp" id="vp"><canvas id="c" aria-label="3D mobile manipulator with LiDAR, three stereo cameras and IMU in a workshop"></canvas>
-      <div class="info" id="info"></div><div class="envtag" id="envtag"></div></div>
+    <div class="vp" id="vp"><canvas id="c" aria-label="3D mobile manipulator: differential-drive AMR base with a 6-axis cobot on a pedestal, running a dock, pick, transport and place mission"></canvas>
+      <div class="info" id="info"></div><div class="envtag" id="envtag"></div><div class="tele" id="tele"></div></div>
     <aside class="rail" id="rail"></aside>
+  </section>
+
+  <section class="card">
+    <h2>Robot model used in the 3D view</h2>
+    <div class="spec">
+     <div><b>Base</b>Differential-drive AMR, 800 &#xd7; 580 &#xd7; 300 mm, &#xd8;200 mm drive wheels on a 470 mm track, 4 swivel casters</div>
+     <div><b>Motion limits</b>0.8 m/s, 0.5 m/s&#xb2; (0.15 m/s when docking), turn 52 &#xb0;/s at 69 &#xb0;/s&#xb2;; trapezoidal velocity profiles</div>
+     <div><b>Arm</b>6-axis cobot, UR5e-class: 162.5 mm base, 425 + 392 mm links, 850 mm reach, 5 kg payload, joints limited to 57 &#xb0;/s, quintic joint trajectories</div>
+     <div><b>Pedestal &amp; tool</b>350 mm pedestal with the arm controller; parallel gripper, 104&#x2013;136 mm opening, TCP 120 mm below the flange</div>
+     <div><b>Physics shown</b>Wheel speeds from v &#xb1; &#x3c9;&#xb7;track/2, caster trail, suspension squat/dive with acceleration, body roll in turns, gravity drop and bounce of the part on release, speed-dependent LiDAR safety fields</div>
+     <div><b>Mission</b>Dock &#x2192; station A (vision, pick onto onboard tray) &#x2192; station B (place in fixture) &#x2192; reverse into dock; loops</div>
+    </div>
   </section>
 
   <section class="card">
@@ -103,13 +119,13 @@ canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
 (function(){
 // ===== Applications in this port group (one so far; add more here and they get their own button + scene) =====
 const APPS=[
- {id:'cobot',n:'Autonomous Mobile Manipulator / Cobot',s:'Pick-and-place \u00b7 AGX Orin \u00b7 Very High AI',d:'Mobile base + arm doing pick-and-place in unstructured environments. Perception + grasp & motion planning.',env:'Workshop with pick table, parts rack, place table and an operator',add:'Robot arm, force/torque sensor, gripper'}
+ {id:'cobot',n:'Autonomous Mobile Manipulator / Cobot',s:'Pick-and-place \u00b7 AGX Orin \u00b7 Very High AI',d:'Mobile base + arm doing pick-and-place in unstructured environments. Perception + grasp & motion planning.',env:'Workshop: charging dock, station A (pick bench), station B (assembly fixture), racks, operator',add:'6-axis cobot on pedestal, parallel gripper, onboard tray, force/torque sensor'}
 ];
 // ===== Port group sensors =====
 const C=[
- {id:'lidar',q:1,n:'360\u00b0 Hemispherical LiDAR',s:'Hesai JT128 \u00b7 360\u00b0 \u00d7 189\u00b0',port:'eth',mount:'Front mast, above the arm',r:'SLAM and obstacle avoidance; 0 m blind zone sees the floor and the arm workspace. 40 m @10%. Range shown scaled to 5 m.',c:'#e8590c'},
- {id:'stereo',q:3,n:'Stereo depth cameras',s:'RealSense D457 \u00b7 GMSL2',port:'gmsl',mount:'Front (nav), rear (reverse/docking), wrist (grasp)',r:'Front and rear: obstacle depth while driving, ~87\u00b0 \u00d7 58\u00b0, 0.6\u20136 m. Wrist: eye-in-hand depth for grasp alignment, looking down at the part.',c:'#ae3ec9'},
- {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 serial',port:'rs232',mount:'Chassis, near the centre',r:'Heading and tilt for odometry; detects base sway while the arm moves loads.',c:'#7048e8'}
+ {id:'lidar',q:1,n:'360\u00b0 Hemispherical LiDAR',s:'Hesai JT128 \u00b7 360\u00b0 \u00d7 189\u00b0',port:'eth',mount:'Front-centre of the top deck on a 60 mm riser, ahead of the arm pedestal',r:'SLAM, obstacle avoidance and speed-dependent safety fields (red = protective, amber = warning, shown on the floor while moving). 0 m blind zone sees the floor and the arm workspace. 40 m @10%. Range shown scaled to 5 m.',c:'#e8590c'},
+ {id:'stereo',q:3,n:'Stereo depth cameras',s:'RealSense D457 \u00b7 GMSL2',port:'gmsl',mount:'Front bumper and rear bumper (12\u00b0 down), plus wrist: beside the gripper, looking down the tool axis',r:'Front and rear: obstacle depth while driving, ~87\u00b0 \u00d7 58\u00b0, 0.6\u20136 m. Rear: used when reversing into the dock. Wrist: eye-in-hand part detection from a camera pose ~0.5 m above the part (D457 minimum depth ~0.52 m), then the arm descends to the measured pose.',c:'#ae3ec9'},
+ {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 serial',port:'rs232',mount:'Inside the base, on the drive axle line',r:'Heading and tilt for odometry; fused with wheel encoders; sees the squat / dive of the base under acceleration and sway while the arm moves loads.',c:'#7048e8'}
 ];
 const PORTNAME={eth:'Ethernet (M12)',gmsl:'GMSL2 (Fakra-Z)',rs232:'RS-232'};
 {const T=document.getElementById('kitT');
@@ -173,58 +189,113 @@ const colOf=k=>(C.find(x=>x.id===k)||{c:'#868e96'}).c;
    const p=document.createElement('span');p.className='pill';p.textContent=ICON[st]+' '+res;td.appendChild(p);tr.appendChild(td);});
   TB.appendChild(tr);});}
 
+
+// ===== Kinematics (UR5e-class 6-axis arm, metres / radians) =====
+const ARM={d1:.1625,L1:.425,L2:.3922,s:.134,Lt:.32}; // s = net lateral shoulder/elbow/wrist offset, Lt = wrist-1 axis to TCP (tool pointing down)
+function ik(x,y,z,psi){ // TCP target in arm-base frame (y up), tool pointing straight down, gripper yaw psi
+ const Wx=x,Wy=y+ARM.Lt,Wz=z,rho=Math.hypot(Wx,Wz);if(rho<ARM.s+1e-3)return null;
+ const r=Math.sqrt(rho*rho-ARM.s*ARM.s),q1=Math.atan2(-Wz,Wx)+Math.atan2(ARM.s,r);
+ const h=Wy-ARM.d1,Dd=(r*r+h*h-ARM.L1*ARM.L1-ARM.L2*ARM.L2)/(2*ARM.L1*ARM.L2);if(Math.abs(Dd)>1)return null;
+ const q3=-Math.acos(Dd),q2=Math.atan2(h,r)-Math.atan2(ARM.L2*Math.sin(q3),ARM.L1+ARM.L2*Math.cos(q3));
+ return [q1,q2,q3,-(q2+q3),psi-q1,0];}
+function fk(q){ // TCP position in arm-base frame, same chain as the 3D model
+ const [q1,q2,q3,q4]=q;const r=ARM.L1*Math.cos(q2)+ARM.L2*Math.cos(q2+q3),hy=ARM.d1+ARM.L1*Math.sin(q2)+ARM.L2*Math.sin(q2+q3);
+ const lx=r,lz=ARM.s,c=Math.cos(q1),sn=Math.sin(q1);
+ return [lx*c+lz*sn, hy-ARM.Lt*1, -lx*sn+lz*c];}
+const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
+// trapezoidal velocity profile (falls back to triangular)
+function trap(L,vmax,amax){const s=Math.sign(L)||1,D=Math.abs(L);let ta=vmax/amax,da=.5*amax*ta*ta,tc;
+ if(2*da>D){ta=Math.sqrt(D/amax);vmax=amax*ta;da=D/2;tc=0;}else tc=(D-2*da)/vmax;const T=2*ta+tc;
+ return {T,at(t){t=Math.min(Math.max(t,0),T);let p,v,a;
+  if(t<ta){p=.5*amax*t*t;v=amax*t;a=amax;}else if(t<ta+tc){p=da+vmax*(t-ta);v=vmax;a=0;}else{const u=T-t;p=D-.5*amax*u*u;v=amax*u;a=-amax;}
+  return {p:s*p,v:s*v,a:s*a};}};}
+const quint=u=>{u=Math.min(Math.max(u,0),1);return u*u*u*(10+u*(-15+6*u));};
+
 // ===== 3D scene =====
 const vp=document.getElementById('vp'),cv=document.getElementById('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
-const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.05,200);cam.position.set(5.2,3.8,5.8);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(0,.6,-.4);ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=1.5;ctl.maxDistance=24;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.05,200);cam.position.set(-1.5,4.2,4.8);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(-2.5,.6,0);ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=1.2;ctl.maxDistance=26;
 S.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());
 S.add(new THREE.HemisphereLight(0xf2f4f8,0x40444a,.85));
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(4,10,3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:10,bottom:-10});S.add(sun);
 const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.2},o||{}));
 const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;};
-const cyl=(r,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s||20),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;};
+const cyl=(r,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s||20),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;};
 const D=THREE.MathUtils.degToRad;
 const floorM=M(0x8f969d,{roughness:.95});
 const fl=new THREE.Mesh(new THREE.PlaneGeometry(24,16),floorM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
-const yel=M(0xf2c230,{roughness:.8}),grey=M(0x6c757d,{metalness:.4}),steel=M(0xadb5bd,{metalness:.6,roughness:.35}),white=M(0xf1f3f5,{roughness:.5}),
- cart=M(0xc49a5a,{roughness:.9}),binO=M(0xe8590c),binB=M(0x1c7ed6),skin=M(0xe0b896),rackM=M(0x2f5d9a,{metalness:.5,roughness:.4});
+const yel=M(0xf2c230,{roughness:.8}),grey=M(0x6c757d,{metalness:.4}),steel=M(0xadb5bd,{metalness:.6,roughness:.35}),
+ binO=M(0xe8590c),binB=M(0x1c7ed6),skin=M(0xe0b896),rackM=M(0x2f5d9a,{metalness:.5,roughness:.4});
 function person(g,x,z,c){cyl(.17,1.0,c,x,.85,z,g,14);const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),skin);hd.position.set(x,1.5,z);hd.castShadow=true;g.add(hd);
  cyl(.06,.5,M(0x343a40),x-.07,.25,z,g,8);cyl(.06,.5,M(0x343a40),x+.07,.25,z,g,8);}
-function table(g,x,z,w,d){box(w,.05,d,steel,x,.78,z,g);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>box(.05,.76,.05,grey,x+a*(w/2-.05),.38,z+b*(d/2-.05),g));}
+// workbench: 1.6 x 0.6 m, top surface at 0.805 m
+function table(g,x,z,w,d){box(w,.05,d,steel,x,.78,z,g);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>box(.05,.76,.05,grey,x+a*(w/2-.05),.38,z+b*(d/2-.05),g));
+ box(w-.1,.03,d-.1,M(0xced4da),x,.2,z,g);}
 const envs={},anim=[];
 function mkEnv(id,floor){const g=new THREE.Group();g.visible=false;g.userData.floor=floor;S.add(g);envs[id]=g;return g;}
-
-// Workshop: pick table (x=-3) -> drive -> place table (x=+3), parts rack behind, operator, safety lanes
+const TA={x:-1.1,z:-1.05},TB={x:3.0,z:1.55},DOCK={x:-4.0,z:.9};
 {const g=mkEnv('cobot',0x8f969d);
- [-.85,.85].forEach(z=>box(10,.006,.06,yel,0,.004,z,g));
- table(g,-3,-1.05,1.6,.6);table(g,3,-1.05,1.6,.6);
- [[-3.5,binO],[-3,binB],[-2.5,binO]].forEach(([x,m])=>{box(.32,.16,.24,m,x,.89,-1.05,g);for(let k=0;k<3;k++)box(.06,.06,.06,M(0xced4da),x-.08+k*.08,.99,-1.05,g);});
- [[2.6,binB],[3.4,binB]].forEach(([x,m])=>box(.36,.16,.26,m,x,.89,-1.05,g));
- box(.5,.1,.5,M(0x495057),3,.86,-1.05,g);
- [-1.5,1.5].forEach(x=>{[-.5,.5].forEach(dx=>[2.1,2.9].forEach(z=>box(.06,2.2,.06,rackM,x+dx*2,1.1,z,g)));
-  [.5,1.2,1.9].forEach(y=>{box(2.1,.05,.85,M(0xdee2e6),x,y,2.5,g);for(let k=0;k<4;k++)box(.38,.25,.5,k%2?binO:binB,x-.75+k*.5,y+.15,2.5,g);});});
- box(.12,1.1,.12,yel,-5,.55,-1.6,g);box(.12,1.1,.12,yel,5,.55,-1.6,g);
- person(g,0,-2.2,M(0x1c7ed6));}
+ // painted AMR lanes along the route
+ const lane=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),b=box(L+.05,.004,.05,yel,(x0+x1)/2,.003,(z0+z1)/2,g);b.rotation.y=-Math.atan2(z1-z0,x1-x0);};
+ lane(-4.4,.9,4.3,.9);lane(-2.6,.9,-2.6,-.4);lane(-2.6,-.4,4.3,-.4);lane(4.3,-.4,4.3,.9);
+ // station A (pick bench) with parts bins, station B (assembly bench) with fixture
+ table(g,TA.x,TA.z,1.6,.6);table(g,TB.x,TB.z,1.6,.6);
+ [[-1.6,binO],[-.6,binB]].forEach(([x,m])=>{box(.3,.14,.24,m,x,.875,-1.12,g);});
+ box(.4,.03,.3,M(0x495057),TB.x-.6,.82,TB.z+.05,g);box(.36,.06,.06,M(0x343a40),TB.x-.6,.85,TB.z+.18,g);
+ [[TA.x,TA.z-.32,'A'],[TB.x,TB.z+.32,'B']].forEach(([x,z])=>box(.5,.004,.12,M(0x40c057),x,.003,z,g));
+ // charging dock against the wall
+ box(.12,.5,.7,M(0x343a40,{metalness:.5}),DOCK.x-.56,.25,DOCK.z,g);box(.05,.06,.3,M(0x40c057,{emissive:new THREE.Color(0x40c057),emissiveIntensity:.7}),DOCK.x-.49,.16,DOCK.z,g);
+ box(.1,2.4,6,M(0xdee2e6,{roughness:.9}),-4.7,1.2,0,g);
+ // storage racks at the back, safety posts, operator at a workstation
+ [-1.5,1.5].forEach(x=>{[-.5,.5].forEach(dx=>[2.25,3.05].forEach(z=>box(.06,2.2,.06,rackM,x+dx*2,1.1,z,g)));
+  [.5,1.2,1.9].forEach(y=>{box(2.1,.05,.85,M(0xdee2e6),x,y,2.65,g);for(let k=0;k<4;k++)box(.38,.25,.5,k%2?binO:binB,x-.75+k*.5,y+.15,2.65,g);});});
+ [-4.2,4.6].forEach(x=>box(.12,1.1,.12,yel,x,.55,-1.9,g));
+ table(g,1.6,-2.4,1.4,.6);person(g,1.6,-2.95,M(0x1c7ed6));}
 
-// ===== Robot =====
-const bot=new THREE.Group();S.add(bot);
-const shell=M(0xe9edf1,{roughness:.4}),dark=M(0x2b2f33,{metalness:.5}),tire=M(0x161816,{roughness:.9}),acc=M(0x1f6fb2,{roughness:.45});
+// ===== Robot: AMR base (800 x 580 x 300 mm, differential drive) + 350 mm pedestal + 6-axis cobot + parallel gripper =====
+const bot=new THREE.Group();S.add(bot);const rob=new THREE.Group();bot.add(rob);
+const shell=M(0xd7dce1,{roughness:.45}),dark=M(0x2b2f33,{metalness:.5}),tire=M(0x161816,{roughness:.9}),acc=M(0x1f6fb2,{roughness:.45}),
+ armW=M(0xe9ecef,{roughness:.35,metalness:.1}),armJ=M(0x5c7cfa,{roughness:.4,metalness:.3}),armD=M(0x343a40,{metalness:.5});
 const body=[];const B=o=>{body.push(o);return o;};
-B(box(1.0,.26,.7,shell,0,.2,0,bot));B(box(1.02,.05,.72,acc,0,.08,0,bot));B(box(.9,.05,.62,dark,0,.36,0,bot));
-[[.32,.36],[.32,-.36],[-.32,.36],[-.32,-.36]].forEach(([x,z])=>{const w=cyl(.08,.06,tire,x,.08,z,bot,20);w.rotation.x=Math.PI/2;B(w);});
-B(box(.02,.03,.5,M(0x5aa9e6,{emissive:new THREE.Color(0x5aa9e6),emissiveIntensity:.6}),.51,.26,0,bot));
-// compute (HyperEdge) at rear-right of the deck
-const comp=new THREE.Group();comp.position.set(-.27,.44,.15);bot.add(comp);
-B(box(.26,.1,.22,M(0x3a4048,{metalness:.7,roughness:.35}),0,0,0,comp));
-for(let i=0;i<6;i++)B(box(.24,.012,.008,M(0x2a2e33),0,.056,-.09+i*.036,comp));
-// robot arm (add-on, not a sensor) reaching to the -z side (towards the tables)
-B(cyl(.08,.08,dark,0,.43,-.16,bot,20));
-B(box(.08,.75,.08,white,0,.845,-.16,bot));B(cyl(.05,.1,dark,0,1.22,-.16,bot,16)).rotation.x=Math.PI/2;
-B(box(.07,.07,.66,white,0,1.22,-.49,bot));B(cyl(.045,.08,dark,0,1.22,-.82,bot,16));
-B(box(.06,.14,.06,white,0,1.13,-.82,bot));
-B(cyl(.035,.03,M(0xe03131),0,1.05,-.82,bot,16));
-B(box(.02,.09,.04,dark,.035,.99,-.82,bot));B(box(.02,.09,.04,dark,-.035,.99,-.82,bot));
+const BASE={L:.80,W:.58,H:.30,r:.10,track:.47};
+B(box(.80,.21,.58,shell,0,.195,0,rob));B(box(.82,.05,.60,dark,0,.07,0,rob));B(box(.76,.012,.54,M(0xadb5bd,{metalness:.5}),0,.306,0,rob));
+const ring=M(0x40c057,{emissive:new THREE.Color(0x40c057),emissiveIntensity:.8});
+B(box(.006,.02,.5,ring,.401,.25,0,rob));B(box(.006,.02,.5,ring,-.401,.25,0,rob));B(box(.7,.02,.006,ring,0,.25,.291,rob));B(box(.7,.02,.006,ring,0,.25,-.291,rob));
+// drive wheels (centre, diff drive) and four swivel casters
+const wheels=[];[-1,1].forEach(sd=>{const w=new THREE.Group();w.position.set(0,BASE.r,sd*BASE.track/2);rob.add(w);
+ const t=cyl(BASE.r,.05,tire,0,0,0,w,24);t.rotation.x=Math.PI/2;B(t);const h=box(.04,.04,.052,M(0x868e96,{metalness:.7}),0,0,0,w);B(h);wheels.push({g:w,side:sd,ang:0});});
+const casters=[];[[.31,.22],[.31,-.22],[-.31,.22],[-.31,-.22]].forEach(([x,z])=>{const c=new THREE.Group();c.position.set(x,.07,z);rob.add(c);
+ B(box(.02,.05,.04,dark,-.01,.0,0,c));const wh=cyl(.035,.025,tire,-.03,-.035,0,c,14);wh.rotation.x=Math.PI/2;B(wh);casters.push(c);});
+// pedestal with the arm controller inside, and an onboard part tray
+const AB={x:.12,y:.65,z:-.12};
+B(box(.26,.35,.26,M(0x495057,{metalness:.4}),AB.x,.475,AB.z,rob));B(box(.24,.01,.24,dark,AB.x,.655,AB.z,rob));
+const tray=new THREE.Group();tray.position.set(-.22,.33,.12);rob.add(tray);
+B(box(.3,.03,.3,M(0x1c7ed6),0,-.015,0,tray));[[-.15,0,.3,.03],[.15,0,.3,.03]].forEach(([x])=>B(box(.01,.05,.3,M(0x1864ab),x,.02,0,tray)));
+// compute (HyperEdge 500R) on the pedestal side
+const comp=new THREE.Group();comp.position.set(AB.x,.48,.045);rob.add(comp);
+B(box(.17,.15,.07,M(0x3a4048,{metalness:.7,roughness:.35}),0,0,0,comp));for(let i=0;i<4;i++)B(box(.15,.007,.01,M(0x2a2e33),0,-.05+i*.033,.036,comp));
+
+// --- 6-axis arm: groups follow the same chain as ik()/fk() ---
+const armBase=new THREE.Group();armBase.position.set(AB.x,AB.y,AB.z);rob.add(armBase);
+const J=[];const jc=(r,h,m,x,y,z,p,ax)=>{const c=cyl(r,h,m,x,y,z,p,24);if(ax==='z')c.rotation.x=Math.PI/2;if(ax==='x')c.rotation.z=Math.PI/2;return B(c);};
+B(cyl(.075,.09,armJ,0,.045,0,armBase,24));
+const j1=new THREE.Group();armBase.add(j1);jc(.065,.08,armW,0,.1,0,j1);jc(.068,.15,armJ,0,ARM.d1,.07,j1,'z');
+const j2=new THREE.Group();j2.position.set(0,ARM.d1,ARM.s+.004);j1.add(j2);
+jc(.054,ARM.L1-.06,armW,ARM.L1/2,0,.0,j2,'x');jc(.06,.13,armJ,ARM.L1,0,-.065,j2,'z');
+const j3=new THREE.Group();j3.position.set(ARM.L1,0,-.131);j2.add(j3);
+jc(.043,ARM.L2-.05,armW,ARM.L2/2,0,0,j3,'x');jc(.046,.11,armJ,ARM.L2,0,.06,j3,'z');
+const j4=new THREE.Group();j4.position.set(ARM.L2,0,.127-.004);j3.add(j4);
+jc(.045,.1,armJ,0,-.05,0,j4);
+const j5=new THREE.Group();j5.position.set(0,-.0997,0);j4.add(j5);jc(.045,.09,armW,0,-.05,0,j5,'z');
+const j6=new THREE.Group();j6.position.set(0,-.0996,0);j5.add(j6);jc(.032,.012,armD,0,-.006,0,j6);
+// parallel gripper (stroke 0-50 mm per finger), TCP 120 mm below the flange
+B(box(.11,.07,.06,armD,0,-.047,0,j6));
+const fingers=[-1,1].map(sd=>{const f=box(.018,.055,.03,M(0x868e96,{metalness:.6}),sd*.065,-.105,0,j6);B(f);f.userData.sd=sd;return f;});
+const tcp=new THREE.Object3D();tcp.position.set(0,-.1205,0);j6.add(tcp);
+J.push(j1,j2,j3,j4,j5,j6);
+function setQ(q){j1.rotation.y=q[0];j2.rotation.z=q[1];j3.rotation.z=q[2];j4.rotation.z=q[3];j5.rotation.y=q[4];j6.rotation.y=q[5];}
+function setGrip(open){fingers.forEach(f=>f.position.x=f.userData.sd*(.052+.016*open));} // open 1 = 136 mm, 0 = 104 mm (closes on the 100 mm part)
 
 const parts={};C.forEach(c=>parts[c.id]={meshes:[],range:null,cable:null});
 const sMat=c=>M(c,{emissive:new THREE.Color(c),emissiveIntensity:.3,roughness:.35});
@@ -236,41 +307,94 @@ function frustum(hfov,vfov,len,c){const w=Math.tan(hfov/2)*len,h=Math.tan(vfov/2
  g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3,0,3,4,0,4,1,1,2,3,1,3,4]);
  const grp=new THREE.Group();grp.add(new THREE.Mesh(g,rm(c,.12)));grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:c})));return grp;}
 
-// LiDAR on a front mast, above the arm shoulder
-B(cyl(.03,.92,shell,.33,.85,.12,bot,10));
-const ld=new THREE.Group();ld.position.set(.33,1.35,.12);bot.add(ld);
-P('lidar',cyl(.06,.07,sMat(col('lidar')),0,0,0,ld,24));
-{const Rr=5,gr=new THREE.Group();
- gr.add(new THREE.Mesh(new THREE.SphereGeometry(Rr,48,24,0,Math.PI*2,0,Math.PI/2+D(4.5)),rm(col('lidar'),.07)));
- gr.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(Rr,24,10,0,Math.PI*2,0,Math.PI/2+D(4.5))),new THREE.LineBasicMaterial({color:col('lidar'),transparent:true,opacity:.25})));
- const ring=new THREE.Mesh(new THREE.RingGeometry(Rr-.04,Rr,96).rotateX(-Math.PI/2),rm(col('lidar'),.8));ring.position.y=-1.33;gr.add(ring);
- const sw=new THREE.Mesh(new THREE.SphereGeometry(Rr*.995,8,12,0,D(10),0,Math.PI/2+D(4.5)),rm(col('lidar'),.35));gr.add(sw);gr.userData.sw=sw;
- ld.add(gr);parts.lidar.range=gr;}
-// 3 stereo cameras: front, rear, wrist (pointing down at the part)
+// LiDAR (Hesai JT128, hemispherical) on a 60 mm riser at the front-centre of the deck, ahead of the pedestal
+const LH=.39;B(box(.09,.06,.09,dark,.33,.33,0,rob));
+const ld=new THREE.Group();ld.position.set(.33,LH,0);rob.add(ld);
+P('lidar',cyl(.045,.06,sMat(col('lidar')),0,0,0,ld,24));
+{const Rr=5,gr=new THREE.Group(),tl=Math.PI/2+D(4.5);
+ gr.add(new THREE.Mesh(new THREE.SphereGeometry(Rr,48,24,0,Math.PI*2,0,tl),rm(col('lidar'),.06)));
+ gr.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.SphereGeometry(Rr,24,10,0,Math.PI*2,0,tl)),new THREE.LineBasicMaterial({color:col('lidar'),transparent:true,opacity:.22})));
+ const rg=new THREE.Mesh(new THREE.RingGeometry(Rr-.04,Rr,96).rotateX(-Math.PI/2),rm(col('lidar'),.8));rg.position.y=-LH+.01;gr.add(rg);
+ const sw=new THREE.Mesh(new THREE.SphereGeometry(Rr*.995,8,12,0,D(10),0,tl),rm(col('lidar'),.35));gr.add(sw);gr.userData.sw=sw;ld.add(gr);parts.lidar.range=gr;}
+// safety fields from the LiDAR: protective (red) + warning (amber), length scales with speed and flips when reversing
+const fieldP=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),rm(0xe03131,.22)),fieldW=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),rm(0xf59f00,.13));
+fieldP.position.y=.006;fieldW.position.y=.005;rob.add(fieldP,fieldW);
+// stereo: front bumper, rear bumper (docking / reversing), wrist (eye-in-hand, looks down along the tool)
 {const frs=[];
- const mk=(x,y,z,ry,rz,len,dz)=>{const o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=ry;bot.add(o);
-  const st=new THREE.Group();st.rotation.z=rz;o.add(st);P('stereo',box(.03,.03,.12,sMat(col('stereo')),0,0,0,st));
-  const g=new THREE.Group();g.add(frustum(D(87),D(58),len,col('stereo')));g.add(frustum(D(87),D(58),dz,'#888'));st.add(g);frs.push(g);};
- mk(.52,.42,0,0,-D(12),6,.5);
- mk(-.52,.42,0,Math.PI,-D(12),6,.5);
- mk(.05,1.13,-.82,0,-Math.PI/2,.9,.07);
+ const mk=(par,x,y,z,ry,rz,len,near)=>{const o=new THREE.Group();o.position.set(x,y,z);o.rotation.y=ry;par.add(o);
+  const st=new THREE.Group();st.rotation.z=rz;o.add(st);P('stereo',box(.03,.03,.124,sMat(col('stereo')),0,0,0,st));
+  const g=new THREE.Group();g.add(frustum(D(87),D(58),len,col('stereo')));g.add(frustum(D(87),D(58),near,'#888'));st.add(g);frs.push(g);};
+ mk(rob,.415,.2,0,0,-D(12),5,.52);mk(rob,-.415,.2,0,Math.PI,-D(12),5,.52);
+ mk(j6,.0,.03,.075,0,-Math.PI/2,1.0,.52);
  parts.stereo.range={set visible(v){frs.forEach(g=>g.visible=v);}};}
-// IMU
-P('imu',box(.08,.03,.06,sMat(col('imu')),.12,.4,.22,bot));
-{const g=new THREE.Group();g.position.set(.12,.42,.22);bot.add(g);
- [[1,0,0],[0,1,0],[0,0,1]].forEach((d,i)=>g.add(new THREE.ArrowHelper(new THREE.Vector3(...d),new THREE.Vector3(),.5,[0xe03131,0x2f9e44,0x1c7ed6][i],.1,.06)));
- [0,1,2].forEach(i=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.32,.006,6,48),rm(col('imu'),.7));if(i==0)t.rotation.x=Math.PI/2;if(i==1)t.rotation.y=Math.PI/2;g.add(t);});
+// IMU inside the base, near the drive axle
+P('imu',box(.06,.025,.05,sMat(col('imu')),.0,.316,.18,rob));
+{const g=new THREE.Group();g.position.set(0,.34,.18);rob.add(g);
+ [[1,0,0],[0,1,0],[0,0,1]].forEach((d,i)=>g.add(new THREE.ArrowHelper(new THREE.Vector3(...d),new THREE.Vector3(),.45,[0xe03131,0x2f9e44,0x1c7ed6][i],.09,.05)));
+ [0,1,2].forEach(i=>{const t=new THREE.Mesh(new THREE.TorusGeometry(.3,.006,6,48),rm(col('imu'),.7));if(i==0)t.rotation.x=Math.PI/2;if(i==1)t.rotation.y=Math.PI/2;g.add(t);});
  parts.imu.range=g;}
 C.forEach(c=>parts[c.id].range.visible=false);
-bot.updateMatrixWorld(true);
-const cport=new THREE.Vector3(-.14,.44,.15);
-function cableTo(id){const grp=new THREE.Group();const wp=new THREE.Vector3();
- parts[id].meshes.forEach(m=>{m.getWorldPosition(wp);const a=bot.worldToLocal(wp.clone());
-  const mid=new THREE.Vector3((a.x+cport.x)/2,Math.max(a.y,cport.y)+.08,(a.z+cport.z)/2);
-  grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,cport]),24,.008,6,false),M(col(id),{emissive:new THREE.Color(col(id)),emissiveIntensity:.6})));});
- bot.add(grp);return grp;}
-C.forEach(c=>parts[c.id].cable=cableTo(c.id));
+// cables: base sensors to the compute; the wrist camera cable runs inside the arm, so it is drawn compute -> arm base
+rob.updateMatrixWorld(true);
+const cport=new THREE.Vector3(AB.x,.48,.08);
+function tube(a,b,c){const mid=new THREE.Vector3((a.x+b.x)/2,Math.max(a.y,b.y)+.06,(a.z+b.z)/2);
+ return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a,mid,b]),24,.007,6,false),M(c,{emissive:new THREE.Color(c),emissiveIntensity:.6}));}
+C.forEach(c=>{const grp=new THREE.Group();const wp=new THREE.Vector3();
+ parts[c.id].meshes.forEach(m=>{if(m.parent.parent&&m.parent.parent.parent===j6){grp.add(tube(new THREE.Vector3(AB.x+.05,AB.y-.02,AB.z+.13),cport,col(c.id)));return;}
+  m.getWorldPosition(wp);grp.add(tube(rob.worldToLocal(wp.clone()),cport,col(c.id)));});
+ rob.add(grp);parts[c.id].cable=grp;});
 
+// --- workpiece (100 mm cube, 0.4 kg) ---
+const part=box(.1,.1,.1,M(0xf76707,{roughness:.4,metalness:.3}),0,0,0,S);part.userData={vy:0,fall:false,rest:0};
+const PICK={x:TA.x+.02,y:.855,z:-.85};
+function resetPart(){S.attach(part);part.position.set(PICK.x,PICK.y,PICK.z);part.rotation.set(0,0,0);part.userData.fall=false;}
+resetPart();
+
+// ===== Mission: dock -> station A (pick from bench onto tray) -> station B (tray -> fixture) -> dock =====
+const LIM={v:.8,a:.5,vDock:.15,aDock:.2,w:.9,al:1.2,qd:1.0,g:9.81};
+const A0=Math.PI/2;
+const Q=(x,y,z)=>{const q=ik(x,y,z,0);if(!q)console.warn('unreachable',x,y,z);return q;};
+const PK={x:0,y:.205,z:-.33},TR={x:-.34,y:-.27,z:.24};
+const Qs={stow:Q(-.2,.35,.1),view:Q(PK.x,PK.y+.35,PK.z),pre:Q(PK.x,PK.y+.12,PK.z),pick:Q(PK.x,PK.y,PK.z),lift:Q(PK.x,PK.y+.15,PK.z),
+ trUp:Q(TR.x,TR.y+.15,TR.z),trPut:Q(TR.x,TR.y+.012,TR.z),trGrab:Q(TR.x,TR.y,TR.z),
+ bUp:Q(PK.x,PK.y+.15,PK.z),bPut:Q(PK.x,PK.y+.012,PK.z)};
+const M_=[
+ {t:'wait',d:2,lab:'Docked \u00b7 charging \u00b7 mission received'},
+ {t:'line',L:1.4,lab:'Undocking \u2192 station A'},{t:'turn',A:A0,lab:'Turning in place'},{t:'line',L:1.3,lab:'Driving to station A'},{t:'turn',A:-A0,lab:'Turning in place'},{t:'line',L:1.4,lab:'Approaching station A (slows on arrival)'},
+ {t:'arm',q:'view',lab:'Arm: camera pose over the bench'},{t:'wait',d:.9,lab:'Wrist D457: detecting part pose'},
+ {t:'arm',q:'pre',lab:'Arm: pre-grasp'},{t:'arm',q:'pick',slow:1,lab:'Arm: descend to grasp'},{t:'grip',c:1,lab:'Gripper closing (40 N)'},
+ {t:'arm',q:'lift',slow:1,lab:'Arm: lift part'},{t:'arm',q:'trUp',lab:'Arm: move over onboard tray'},{t:'arm',q:'trPut',slow:1,lab:'Arm: lower onto tray'},
+ {t:'grip',c:0,drop:'tray',lab:'Release on tray'},{t:'arm',q:'stow',lab:'Arm: stow for driving'},
+ {t:'line',L:5.5,lab:'Driving to station B (part on tray)'},{t:'turn',A:-A0,lab:'Turning in place'},{t:'line',L:1.3,lab:'Driving to station B'},{t:'turn',A:-A0,lab:'Turning in place'},{t:'line',L:1.3,lab:'Approaching station B'},
+ {t:'arm',q:'trUp',lab:'Arm: over tray'},{t:'arm',q:'trGrab',slow:1,lab:'Arm: descend to grasp'},{t:'grip',c:1,lab:'Gripper closing (40 N)'},
+ {t:'arm',q:'trUp',slow:1,lab:'Arm: lift part'},{t:'arm',q:'bUp',lab:'Arm: move over fixture'},{t:'arm',q:'bPut',slow:1,lab:'Arm: place in fixture'},
+ {t:'grip',c:0,drop:'table',lab:'Release at station B'},{t:'arm',q:'stow',lab:'Arm: stow for driving'},
+ {t:'line',L:6.4,lab:'Returning to dock'},{t:'turn',A:Math.PI,lab:'Turning to reverse into dock'},{t:'line',L:-.6,dock:1,lab:'Reversing into dock (rear D457)'}];
+const st={i:-1,tt:0,x:DOCK.x,z:DOCK.z,th:0,v:0,w:0,a:0,q:Qs.stow.slice(),grip:1,act:null,cycle:0};
+function startAct(){const a=M_[st.i];st.tt=0;a.x0=st.x;a.z0=st.z;a.th0=st.th;
+ if(a.t==='wait')a.T=a.d;
+ if(a.t==='line'){a.p=a.dock?trap(a.L,LIM.vDock,LIM.aDock):trap(a.L,LIM.v,LIM.a);a.T=a.p.T;}
+ if(a.t==='turn'){a.p=trap(a.A,LIM.w,LIM.al);a.T=a.p.T;}
+ if(a.t==='arm'){a.q0=st.q.slice();a.q1=Qs[a.q].slice();[0,4].forEach(k=>{a.q1[k]=a.q0[k]+wrapA(a.q1[k]-a.q0[k]);});
+  const dq=Math.max(...a.q1.map((v,k)=>Math.abs(v-a.q0[k])));a.T=dq/(LIM.qd*(a.slow?.45:1))+.35;}
+ if(a.t==='grip'){a.T=.6;a.g0=st.grip;if(a.c===0){release(a.drop);}}
+ if(st.i===0){resetPart();st.cycle++;}}
+function release(where){part.userData.fall=true;part.userData.vy=0;
+ if(where==='tray'){tray.attach(part);part.userData.rest=.05;part.rotation.set(0,part.rotation.y,0);}
+ else{S.attach(part);part.userData.rest=.855;const e=new THREE.Euler().setFromQuaternion(part.quaternion,'YXZ');part.rotation.set(0,e.y,0);}}
+function grab(){j6.attach(part);part.userData.fall=false;}
+function step(dt){if(st.i<0){st.i=0;startAct();}
+ let a=M_[st.i];st.tt+=dt;
+ while(st.tt>=a.T){ // finish
+  if(a.t==='line'){const s=a.p.at(a.T);st.x=a.x0+Math.cos(a.th0)*s.p;st.z=a.z0-Math.sin(a.th0)*s.p;}
+  if(a.t==='turn')st.th=a.th0+a.A;if(a.t==='arm')st.q=a.q1.slice();if(a.t==='grip'){st.grip=a.c?0:1;if(a.c)grab();}
+  const over=st.tt-a.T;st.i=(st.i+1)%M_.length;startAct();st.tt=over;a=M_[st.i];}
+ st.v=0;st.w=0;st.a=0;
+ if(a.t==='line'){const s=a.p.at(st.tt);st.x=a.x0+Math.cos(a.th0)*s.p;st.z=a.z0-Math.sin(a.th0)*s.p;st.v=s.v;st.a=s.a;}
+ if(a.t==='turn'){const s=a.p.at(st.tt);st.th=a.th0+s.p;st.w=s.v;}
+ if(a.t==='arm'){const u=quint(st.tt/a.T);st.q=a.q0.map((v,k)=>v+(a.q1[k]-v)*u);}
+ if(a.t==='grip'){const u=quint(st.tt/a.T);st.grip=a.c?1-u:u;}
+ st.act=a;}
 // ===== UI =====
 const rail=document.getElementById('rail'),info=document.getElementById('info'),envtag=document.getElementById('envtag');
 let sel=null,app=APPS[0].id;
@@ -316,16 +440,33 @@ cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY
 
 function rs(){R.setSize(vp.clientWidth,vp.clientHeight,false);cam.aspect=vp.clientWidth/vp.clientHeight;cam.updateProjectionMatrix();}
 new ResizeObserver(rs).observe(vp);rs();
+
+const tele=document.getElementById('tele');let teleT=0;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clk=new THREE.Clock();let t=0;
-(function loop(){const dt=Math.min(clk.getDelta(),.05);if(!still)t+=dt;
- // drive pick table (x=-3) <-> place table (x=+3), pausing at each station; arm always on the table side
- const cyc=(t*.08)%2,seg=cyc<1?cyc:2-cyc,mvp=Math.min(1,Math.max(0,(seg-.15)/.7)),e=mvp*mvp*(3-2*mvp);
- bot.position.x=-3+e*6;bot.position.z=-.15;
- anim.forEach(fn=>fn(t));
- parts.lidar.range.userData.sw.rotation.y-=dt*4;
+const deg=r=>(r*180/Math.PI).toFixed(0);
+(function loop(){const dt=Math.min(clk.getDelta(),.05);if(!still){t+=dt;step(dt);}else if(st.i<0)step(0);
+ // base pose + suspension response (squat / dive under accel, roll in turns)
+ bot.position.set(st.x,0,st.z);bot.rotation.y=st.th;
+ rob.rotation.z+=((st.a*.022)-rob.rotation.z)*.15;rob.rotation.x+=((st.v*st.w*.03)-rob.rotation.x)*.15;
+ // wheels: v -/+ w*track/2, radius 0.1 m; casters trail the motion direction
+ wheels.forEach(w=>{const vw=st.v+w.side*st.w*BASE.track/2;w.ang-=vw*dt/BASE.r;w.g.rotation.z=w.ang;});
+ casters.forEach(c=>{const vx=st.v+st.w*c.position.z,vz=-st.w*c.position.x;if(Math.abs(vx)+Math.abs(vz)>.01){const tgt=Math.atan2(-vz,vx);c.rotation.y+=wrapA(tgt-c.rotation.y)*.15;}});
+ setQ(st.q);setGrip(st.grip);
+ // part physics after release (gravity + small bounce, settles on the support)
+ const pu=part.userData;if(pu.fall){pu.vy-=LIM.g*dt;part.position.y+=pu.vy*dt;if(part.position.y<=pu.rest){part.position.y=pu.rest;pu.vy=-pu.vy*.25;if(Math.abs(pu.vy)<.08){pu.vy=0;pu.fall=false;}}}
+ // safety fields follow speed and direction of travel
+ const sp=Math.abs(st.v),Lp=.25+.9*sp,Lw=Lp+.6,dir=st.v<-.001?-1:1,turning=Math.abs(st.w)>.01&&sp<.01;
+ fieldP.scale.set(turning?1.2:Lp,1,turning?1.2:.74);fieldP.position.x=turning?0:dir*(.4+Lp/2);
+ fieldW.scale.set(turning?1.7:Lw,1,turning?1.7:.95);fieldW.position.x=turning?0:dir*(.4+Lw/2);
+ const moving=sp>.01||Math.abs(st.w)>.01;fieldP.visible=fieldW.visible=moving&&(sel===null||sel==='lidar');
+ ring.color.setHex(st.act&&st.act.t==='wait'?0xfab005:(moving?0x40c057:0x339af0));ring.emissive.copy(ring.color);
+ if(parts.lidar.range.visible)parts.lidar.range.userData.sw.rotation.y-=dt*4;
  if(parts.imu.range.visible)parts.imu.range.rotation.y=Math.sin(t)*.2;
- ctl.target.x+=(bot.position.x*.6-ctl.target.x)*.02;
+ teleT+=dt;if(teleT>.1&&st.act){teleT=0;const vl=st.v-st.w*BASE.track/2,vr=st.v+st.w*BASE.track/2;
+  tele.innerHTML='<b></b><div></div>';tele.querySelector('b').textContent=st.act.lab;
+  tele.querySelector('div').textContent='v '+st.v.toFixed(2)+' m/s \u00b7 \u03c9 '+deg(st.w)+' \u00b0/s \u00b7 a '+st.a.toFixed(2)+' m/s\u00b2\nwheels L/R '+(vl/(2*Math.PI*BASE.r)*60).toFixed(0)+' / '+(vr/(2*Math.PI*BASE.r)*60).toFixed(0)+' rpm\nq1..q6 '+st.q.map(deg).join(' ')+' \u00b0\ngripper '+(st.grip<.05?'closed \u00b7 0.4 kg payload':st.grip>.95?'open':'moving')+' \u00b7 cycle '+st.cycle;}
+ ctl.target.x+=(st.x-ctl.target.x)*.03;ctl.target.z+=(st.z-ctl.target.z)*.03;
  ctl.update();R.render(S,cam);requestAnimationFrame(loop);})();
 })();
 </script>
