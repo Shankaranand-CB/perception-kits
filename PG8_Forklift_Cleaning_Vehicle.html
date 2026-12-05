@@ -108,10 +108,10 @@ const APPS=[
 ];
 // ===== Port group sensors (one kit for both apps) =====
 const C=[
- {id:'lidar',q:1,n:'360\u00b0 Panoramic mid-range LiDAR',s:'Livox Mid-360S \u00b7 360\u00b0 \u00d7 59\u00b0',port:'eth',mount:{fork:'On the body: short post on top of the drive unit (the mast shadows part of the fork-side view; the fork-side blind-spot LiDARs cover it)',clean:'Short post on top of the front hood'},r:'Mapping, navigation and obstacle avoidance. Vertical \u22127\u00b0 to +52\u00b0, 40 m @10%, 0.1 m blind zone. Range shown scaled to 5 m.',c:'#e8590c'},
- {id:'bslidar',q:2,n:'Blind-spot LiDARs (solid-state)',s:'RoboSense E1R \u00b7 120\u00b0 \u00d7 90\u00b0',port:'eth',mount:{fork:'Both on the fork side: one low on the fork carriage between the forks, one on top of the fork carriage (above the backrest), tilted 30\u00b0 down along the forks',clean:'Front-left and front-right corners, low, angled 30\u00b0 out in front of the brushes'},r:'Near-field coverage where the main LiDAR cannot see: low obstacles, feet, pallet edges, kerbs. 30 m @10%, ~0.1 m blind zone. Range shown scaled to 2.5 m.',c:'#f08c00'},
+ {id:'lidar',q:1,n:'360\u00b0 Panoramic mid-range LiDAR',s:'Livox Mid-360S \u00b7 360\u00b0 \u00d7 59\u00b0',port:'eth',mount:{fork:'On the body: short post on top of the drive unit (the mast shadows part of the fork-side view; the fork-side blind-spot LiDAR covers it)',clean:'Short post on top of the front hood'},r:'Mapping, navigation and obstacle avoidance. Vertical \u22127\u00b0 to +52\u00b0, 40 m @10%, 0.1 m blind zone. Range shown scaled to 5 m.',c:'#e8590c'},
+ {id:'bslidar',q:2,n:'Blind-spot LiDARs (solid-state)',s:'RoboSense E1R \u00b7 120\u00b0 \u00d7 90\u00b0',port:'eth',mount:{fork:'One at each end: fork side, low on the fork carriage between the forks; drive-unit side, on the top front edge of the drive unit, tilted 30\u00b0 down',clean:'Front-left and front-right corners, low, angled 30\u00b0 out in front of the brushes'},r:'Near-field coverage where the main LiDAR cannot see: low obstacles, feet, pallet edges, kerbs. 30 m @10%, ~0.1 m blind zone. Range shown scaled to 2.5\u20133 m.',c:'#f08c00'},
  {id:'mono',q:4,n:'Mono cameras (surround)',s:'SG3S-ISX031C-GMSL2F \u00b7 3 MP',port:'gmsl',mount:{fork:'Front corners of the drive unit + outside of both mast uprights, facing back',clean:'Four top corners of the housing, 45\u00b0 out'},r:'360\u00b0 surround view: people, other vehicles, rack labels, dirt and spills. H120 lens, 118\u00b0 \u00d7 92\u00b0 each, HDR, IP67. Shown scaled to 3 m.',c:'#2f9e44'},
- {id:'stereo',q:2,n:'Stereo depth cameras',s:'RealSense D457 + ZED X Mini \u00b7 GMSL2',port:'gmsl',mount:{fork:'D457 on the front of the drive unit; ZED X Mini on top of the fork carriage, beside the blind-spot LiDAR, looking down along the forks',clean:'D457 front centre, tilted to the floor; ZED X Mini on the rear top, looking at the squeegee zone'},r:'D457: active-IR depth, ~87\u00b0 \u00d7 58\u00b0, 0.6\u20136 m. ZED X Mini: passive / neural depth, ~110\u00b0 \u00d7 80\u00b0, 0.1\u20138 m (pallet pockets, close reversing). Shown scaled to 3\u20134 m.',c:'#ae3ec9'},
+ {id:'stereo',q:2,n:'Stereo depth cameras',s:'RealSense D457 + ZED X Mini \u00b7 GMSL2',port:'gmsl',mount:{fork:'D457 on the front of the drive unit; ZED X Mini above the backrest, looking down along the forks',clean:'D457 front centre, tilted to the floor; ZED X Mini on the rear top, looking at the squeegee zone'},r:'D457: active-IR depth, ~87\u00b0 \u00d7 58\u00b0, 0.6\u20136 m. ZED X Mini: passive / neural depth, ~110\u00b0 \u00d7 80\u00b0, 0.1\u20138 m (pallet pockets, close reversing). Shown scaled to 3\u20134 m.',c:'#ae3ec9'},
  {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 serial',port:'rs232',mount:{fork:'Top of the drive unit',clean:'Housing, near the centre'},r:'Heading and tilt for odometry; detects load sway on the forks and slopes outdoors.',c:'#7048e8'}
 ];
 const PORTNAME={eth:'Ethernet (M12)',gmsl:'GMSL2 (Fakra-Z)',rs232:'RS-232'};
@@ -280,12 +280,13 @@ function finish(r){r.g.updateMatrixWorld(true);const wp=new THREE.Vector3();
  const load=new THREE.Group();g.add(load);pallet(load,-.96,.09,0,.7);load.traverse(o=>{if(o.isMesh)r.body.push(o);});r.load=load;
  addCompute(r,.45,1.27,-.25);
  B(cyl(.03,.25,mm,.6,1.35,0,g,10));addLidar(r,.6,1.52,0); // 360 LiDAR on the body: short post on top of the drive unit
- addDir(r,'bslidar',-.42,.2,0,Math.PI,4,120,90,2.5,[.07,.06,.1]); // low on the fork carriage, between the forks
- addDir(r,'bslidar',-.43,1.28,0,Math.PI,30,120,90,3,[.07,.06,.1]); // on top of the fork carriage (above the backrest), looking down along the forks
+ // blind-spot LiDARs: one at each end of the truck
+ addDir(r,'bslidar',.77,1.13,0,0,30,120,90,3,[.07,.06,.1]); // drive-unit end: top front edge of the drive unit, tilted 30 deg down
+ addDir(r,'bslidar',-.42,.2,0,Math.PI,4,120,90,2.5,[.07,.06,.1]); // fork end: low on the fork carriage, between the forks
  addDir(r,'mono',.75,1.0,.5,-Math.PI/4,8,118,92,3,[.04,.04,.05]);addDir(r,'mono',.75,1.0,-.5,Math.PI/4,8,118,92,3,[.04,.04,.05]);
  addDir(r,'mono',-.3,1.45,.4,-3*Math.PI/4,12,118,92,3,[.04,.04,.05]);addDir(r,'mono',-.3,1.45,-.4,3*Math.PI/4,12,118,92,3,[.04,.04,.05]);
  addDir(r,'stereo',.77,.78,0,0,12,87,58,4,[.03,.03,.12],.5);
- addDir(r,'stereo',-.42,1.26,.28,Math.PI,28,110,80,3,[.03,.03,.12],.1);
+ addDir(r,'stereo',-.42,1.28,0,Math.PI,28,110,80,3,[.03,.03,.12],.1);
  addImu(r,.2,1.24,.3);finish(r);}
 
 // --- AMR cleaning vehicle (scrubber-drier): rounded housing, tank on top, brushes at the front, squeegee at the rear ---
