@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Outdoor PG2 (5 Ports) &#x2014; Broccoli/Fruit Harvesting &amp; Autonomous Fruit Picking</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#eef1ec;--panel:#fff;--ink:#18211a;--muted:#5d6a60;--line:#d5dcd3;--accent:#1f6fb2;--sel:#e7efe4;--scene:#e3e8df;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1410;--panel:#161d17;--ink:#e2eae2;--muted:#8fa093;--line:#26312a;--accent:#5aa9e6;--sel:#1e2a20;--scene:#172019;color-scheme:dark}}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5;margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 32px;display:flex;flex-direction:column;gap:16px}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--display);font-size:clamp(28px,5vw,42px);line-height:1;margin:4px 0 0}
+h2{font-family:var(--display);font-size:22px;margin:0 0 8px}
+.pg{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:12.5px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:3px 9px}
+.pg b{color:var(--accent)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px}
+@media (max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.vp{position:relative;height:clamp(440px,66vh,700px);border-radius:6px;overflow:hidden;background:var(--scene);border:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.info{position:absolute;left:10px;top:10px;max-width:min(350px,calc(100% - 20px));font-size:12.5px;background:rgba(15,20,16,.86);color:#e8efe8;padding:8px 10px;border-radius:4px}
+.info b{display:block;font-family:var(--display);font-size:17px;font-weight:600}
+.info span{font-family:var(--mono);font-size:11px;color:#a9c7a0}
+.info i{display:block;font-style:normal;margin-top:4px;font-family:var(--mono);font-size:11px;color:#9fd0ff}
+.envtag{position:absolute;left:10px;bottom:10px;background:rgba(15,20,16,.86);color:#fff;font-family:var(--mono);font-size:11.5px;padding:5px 9px;border-radius:4px}
+.envtag b{color:#8fd88f;font-weight:600}
+.rail{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:auto;max-height:clamp(440px,66vh,700px)}
+.rail h2{font-size:19px;margin:8px 8px 4px}
+.it{all:unset;box-sizing:border-box;display:grid;grid-template-columns:12px minmax(0,1fr) auto;grid-template-areas:"d n q" ". s s";gap:2px 10px;align-items:center;padding:8px 10px;border-radius:4px;cursor:pointer;border-bottom:1px solid var(--line)}
+.it:hover{background:var(--sel)}
+.it[aria-pressed="true"]{background:var(--sel);box-shadow:inset 3px 0 0 var(--accent)}
+.it:focus-visible{outline:2px solid var(--accent)}
+.d{grid-area:d;width:12px;height:12px;border-radius:3px;background:var(--c)}
+.app-it .d{border-radius:50%;background:transparent;border:2px solid var(--accent)}
+.app-it[aria-pressed="true"] .d{background:var(--accent)}
+.n{grid-area:n;font-weight:600;font-size:14px;line-height:1.3}
+.s{grid-area:s;font-family:var(--mono);font-size:11.5px;color:var(--muted);line-height:1.35}
+.q{grid-area:q;font-family:var(--mono);font-size:12px;font-weight:600;color:#fff;background:var(--accent);border-radius:10px;padding:1px 8px;white-space:nowrap}
+.q:empty{display:none}
+.all{font-weight:500;color:var(--accent)}
+.na-h{margin:8px 8px 2px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.nr{padding:4px 10px 4px 32px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.card p.lead{margin:0 0 12px;font-size:14px}
+.best-chip{display:inline-block;background:#2b8a3e;color:#fff;font-weight:600;border-radius:12px;padding:2px 10px;font-size:13px}
+.tw{overflow-x:auto}
+.cmpT{--tbg:#ffffff;--tline:#c4cec3;--tgrp:#e6ece5;--tink:#16201a;--bestbg:rgba(47,158,68,.13);--appbg:rgba(31,111,178,.12);
+ width:100%;min-width:680px;border-collapse:separate;border-spacing:0;background:var(--tbg);color:var(--tink);border:1px solid var(--tline);border-radius:6px;font-size:13.5px}
+@media (prefers-color-scheme:dark){.cmpT{--tbg:#1f2823;--tline:#44564a;--tgrp:#2a352e;--tink:#eef4ee;--bestbg:rgba(90,200,110,.17);--appbg:rgba(90,169,230,.18)}}
+.cmpT th{background:#1f3864;color:#fff;text-align:left;padding:10px 12px;vertical-align:bottom;border-right:1px solid #33507f}
+.cmpT th .dn{display:block;font-family:var(--display);font-size:18px;font-weight:700;line-height:1.1}
+.cmpT th .ds{display:block;font-family:var(--mono);font-size:11px;font-weight:400;opacity:.85}
+.cmpT th.best{background:#2b8a3e;border-right-color:#2b8a3e}
+.cmpT th .rec{display:inline-block;margin-bottom:4px;background:#fff;color:#2b8a3e;font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:3px;padding:1px 6px}
+.cmpT td{padding:9px 12px;border-top:1px solid var(--tline);border-right:1px solid var(--tline);vertical-align:top;background:var(--tbg)}
+.cmpT td:last-child,.cmpT th:last-child{border-right:0}
+.cmpT td.best{background:var(--bestbg);border-left:2px solid #2f9e44;border-right:2px solid #2f9e44}
+.cmpT tr:last-child td.best{border-bottom:2px solid #2f9e44}
+.cmpT tr.grp td{background:var(--tgrp);font-family:var(--display);font-size:16px;font-weight:700;padding:6px 12px}
+.cmpT tr.grp td.best{background:var(--bestbg)}
+.cmpT tr.verdict td{font-weight:600;border-top:2px solid var(--tline)}
+.cmpT tr.tot td{font-weight:700;border-top:2px solid var(--tline);background:var(--tgrp)}
+.app{display:flex;align-items:center;gap:8px;margin:2px 0}
+.app .dot{width:11px;height:11px;border-radius:2px;background:var(--c);flex:none}
+.app .qty{margin-left:auto;font-family:var(--mono);font-weight:700;white-space:nowrap}
+.need{display:block;margin-top:4px;font-family:var(--mono);font-size:11.5px;opacity:.75}
+.cell b{display:block;font-weight:600}
+.kq{font-family:var(--mono);font-weight:700;font-size:15px}
+.pill{display:inline-block;margin-top:5px;font-family:var(--mono);font-size:11.5px;font-weight:600;border-radius:10px;padding:1px 8px}
+.ok .pill{background:#d3f0d6;color:#1e6b2c}.bad .pill{background:#fbd5d5;color:#a61e1e}.warn .pill{background:#fde6c4;color:#8a4b00}.na .pill{background:#e4e7e4;color:#4b554e}
+@media (prefers-color-scheme:dark){.ok .pill{background:#1f4d29;color:#bff0c8}.bad .pill{background:#5a2020;color:#ffd0d0}.warn .pill{background:#5a3c12;color:#ffdca8}.na .pill{background:#38423b;color:#cfd8d1}}
+.cmpT tr.hl td{box-shadow:inset 0 0 0 9999px rgba(31,111,178,.14)}
+.legend{margin-top:10px;font-size:12.5px;color:var(--muted)}
+.hud{position:absolute;right:10px;bottom:10px;width:270px;background:rgba(15,20,16,.86);color:#e8efe8;font-family:var(--mono);font-size:11px;line-height:1.45;padding:7px 9px;border-radius:4px}
+.hud b{color:#8fd88f;font-weight:600}.hud .row{display:flex;justify-content:space-between;gap:8px}
+.spd{position:absolute;right:10px;top:10px;display:flex;gap:4px}
+.spd button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11.5px;color:#fff;background:rgba(15,20,16,.75);padding:3px 9px;border-radius:4px}
+.spd button[aria-pressed="true"]{background:var(--accent)}
+@media (max-width:600px){.hud{display:none}}
+.cmpT td.appcol,.cmpT th.appcol{box-shadow:inset 0 0 0 9999px var(--appbg)}
+</style>
+</head><body>
+<div class="wrap">
+  <header><div class="eyebrow">Outdoor Field Robots &amp; UGVs &#xb7; Port Group O2 &#xb7; Orin NX &#xb7; Recommended: HyperEdge 500R</div>
+   <h1 id="h1">Broccoli/Fruit Harvesting</h1>
+   <div class="pg">Port group: <b>5 ports</b> &#xb7; 1&#xd7; LiDAR 360&#xb0; + 2&#xd7; Stereo camera + 1&#xd7; GNSS-RTK + 1&#xd7; IMU</div></header>
+  <section class="stage">
+    <div class="vp" id="vp"><canvas id="c" aria-label="3D view: broccoli straddle harvester and orchard fruit-picking robot, each with a 360 LiDAR, two stereo cameras, GNSS-RTK and IMU, running a full harvest mission"></canvas>
+      <div class="info" id="info"></div><div class="envtag" id="envtag"></div><div class="spd" id="spd"></div><div class="hud" id="hud"></div></div>
+    <aside class="rail" id="rail"></aside>
+  </section>
+  <section class="card">
+    <h2>Port group sensors &#x2014; 5 ports</h2>
+    <p class="lead">Same 5-sensor kit on both applications; the vehicle and the mounting change per app. The selected app's mounting column is shaded.</p>
+    <div class="tw"><table class="cmpT" id="kitT"></table></div>
+  </section>
+  <section class="card">
+    <h2>Compute comparison &#x2014; HyperEdge 500R vs 700DR</h2>
+    <p class="lead">Best fit: <span class="best-chip">HyperEdge 500R</span> &#xb7; the ZED X and D457 use 2 of its 4 GMSL2 ports, the Mid-360S uses 1 of 2 Ethernet ports, GNSS-RTK goes in the M.2 slot and the IMU on RS-232. It takes the Orin NX the sheet asks for (Carrier Board 1); drive and arm controllers use its 2 CAN buses, the cutter / vacuum valve a digital out. The 700DR also fits but most ports would sit unused.</p>
+    <div class="tw"><table class="cmpT" id="cmpT"></table></div>
+    <div class="legend">Green column = recommended compute &#xb7; &#x2713; fits &#xb7; ! fits with a limit &#xb7; &#x2717; does not fit &#xb7; &#x2013; not required</div>
+  </section>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+const APPS=[
+ {id:'broc',n:'Broccoli/Fruit Harvesting',s:'Open field \u00b7 Orin NX \u00b7 High AI',d:'Computer vision-guided robotic harvesting of broccoli and selected fruits. Straddles the bed, finds each mature head, cuts it and fills a crate.',env:'Broccoli field: raised beds 1.8 m apart, furrows, grass headlands, a tractor-trailer collecting crates and a worker',add:'Straddle (portal) carrier with 4-wheel independent steering, hanging 4-axis arm, gripper with cutting blade, crate platform'},
+ {id:'fruit',n:'Autonomous Fruit Picking',s:'Orchard \u00b7 Orin NX \u00b7 High AI',d:'Vision-guided robotic arm on a mobile base picking fruit from trees. Drives the alley, picks the fruit wall on its left, turns at the headland and picks the other row.',env:'Trellised apple orchard (fruit-wall rows 3 m apart), grass alley, headland with bins and a worker',add:'Skid-steer base, telescopic lift, 4-axis arm (yaw, shoulder, elbow, wrist), vacuum cup end-effector, fruit bin on the deck'}
+];
+const C=[
+ {id:'lidar',q:1,n:'LiDAR 360\u00b0 (hemispherical)',s:'Livox Mid-360S \u00b7 Ethernet',port:'eth',c:'#e8590c',
+  mount:{broc:'Roof of the portal frame, front centre, 1.79 m up, above the crop and clear of the arm',fruit:'Front of the deck on a 0.55 m post (1.22 m up), ahead of the lift column and above the bin'},
+  r:'360\u00b0 \u00d7 59\u00b0 (\u22127\u00b0 to +52\u00b0), up to ~40 m. Localisation against bed edges / canopy walls, obstacles and people around the vehicle.'},
+ {id:'zed',q:1,n:'Stereo camera \u2014 navigation',s:'Stereolabs ZED X \u00b7 GMSL2',port:'gmsl',c:'#2f9e44',
+  mount:{broc:'Front cross-beam, centre, 1.5 m up, looking forward and 20\u00b0 down at the bed',fruit:'Front bumper, 0.62 m up, looking forward and 10\u00b0 down along the alley'},
+  r:'Passive / neural stereo, ~110\u00b0 \u00d7 80\u00b0, 0.3\u201320 m, works in direct sunlight. Bed / row following and depth of the path ahead.'},
+ {id:'d457',q:1,n:'Stereo camera \u2014 close-range (grasp)',s:'RealSense D457 \u00b7 GMSL2',port:'gmsl',c:'#1c7ed6',
+  mount:{broc:'On the arm turntable under the portal, 55\u00b0 down; turns with the arm to each head (~1.1 m away)',fruit:'Eye-in-hand on the forearm next to the elbow, looking along the forearm (~0.8 m to the fruit at hover)'},
+  r:'Active IR stereo, ~87\u00b0 \u00d7 58\u00b0, min depth ~0.5 m. Finds mature heads / ripe fruit and fixes the grasp point; the arm hovers 15 cm short, then the last approach runs blind.'},
+ {id:'gnss',q:1,n:'GNSS-RTK',s:'u-blox ZED-F9P class \u00b7 GNSS M.2',port:'gnss',c:'#f08c00',
+  mount:{broc:'Antenna on the roof, rear centre, clear sky view',fruit:'Antenna on a 0.95 m mast at the rear left corner (1.62 m up)'},
+  r:'Centimetre position with RTK: field / orchard map, row entry and headland turns. Under dense canopy RTK can drop; IMU + LiDAR bridge the gap.'},
+ {id:'imu',q:1,n:'IMU',s:'6-DOF \u00b7 RS-232',port:'rs232',c:'#d6336c',
+  mount:{broc:'In the electronics box on the right side beam, beside the HyperEdge',fruit:'Inside the base, at the chassis centre'},
+  r:'Heading, pitch and roll on uneven ground; dead reckoning between GNSS fixes.'}
+];
+const PORTNAME={eth:'Ethernet (M12)',gmsl:'GMSL2 (Fakra-Z)',gnss:'GNSS M.2 slot',rs232:'RS-232'};
+const PN={eth:'Ethernet (1 used: 500R has 2, 700DR has 3)',gmsl:'GMSL2 (2 used: 500R has 4, 700DR has 8)',gnss:'GNSS M.2 slot (both units)',rs232:'RS-232 (both units)'};
+{const T=document.getElementById('kitT');
+ T.innerHTML='<thead><tr><th><span class="dn">Sensor</span><span class="ds">Model</span></th><th><span class="dn">Qty</span></th>'+APPS.map(a=>'<th data-app="'+a.id+'"><span class="dn">Mounting</span><span class="ds"></span></th>').join('')+'<th><span class="dn">Compute port</span></th></tr></thead>';
+ APPS.forEach((a,i)=>T.querySelectorAll('th[data-app] .ds')[i].textContent=a.n);
+ const tb=document.createElement('tbody');T.appendChild(tb);
+ C.forEach(c=>{const tr=document.createElement('tr');
+  const t0=document.createElement('td');const dv=document.createElement('div');dv.className='app';dv.innerHTML='<span class="dot"></span><span></span>';dv.querySelector('.dot').style.setProperty('--c',c.c);dv.children[1].textContent=c.n;t0.appendChild(dv);
+  const n=document.createElement('span');n.className='need';n.textContent=c.s;t0.appendChild(n);
+  const t1=document.createElement('td');t1.innerHTML='<span class="kq"></span>';t1.firstChild.textContent=c.q;tr.append(t0,t1);
+  APPS.forEach(a=>{const t=document.createElement('td');t.dataset.app=a.id;t.textContent=c.mount[a.id];tr.appendChild(t);});
+  const t3=document.createElement('td');t3.textContent=c.q+' \u00d7 '+PORTNAME[c.port];tr.appendChild(t3);tb.appendChild(tr);});
+ const tr=document.createElement('tr');tr.className='tot';tr.innerHTML='<td>Total sensor ports</td><td><span class="kq">5</span></td><td colspan="2">Matches the Port Group column: 1\u00d7 LiDAR 360\u00b0 + 2\u00d7 Stereo + 1\u00d7 GNSS-RTK + 1\u00d7 IMU</td><td>2 GMSL2 \u00b7 1 Eth \u00b7 GNSS \u00b7 RS-232</td>';tb.appendChild(tr);}
+
+const DEV=[{id:'500r',n:'HyperEdge 500R',d:'Automotive \u00b7 IP67 \u00b7 170\u00d7150\u00d765 mm'},{id:'700dr',n:'HyperEdge 700DR',d:'Automotive \u00b7 IP67 \u00b7 220\u00d7160\u00d765 mm'}];
+const BEST='500r';
+const ROWS=[
+ {g:'Compute module'},
+ {id:'som',app:[['Orin NX (High AI)',1,'_x']],need:'Sheet: Recommended SOM = Orin NX',
+  c:{'500r':['ok','Carrier Board 1 for Orin Nano / NX','Supported'],'700dr':['ok','Carrier Board 1 for Orin Nano / NX','Supported']}},
+ {g:'Cameras'},
+ {id:'gmsl',app:[['Stereo ZED X (navigation)',1,'zed'],['Stereo D457 (grasp)',1,'d457']],need:'Needs 2 \u00d7 GMSL2',
+  c:{'500r':['ok','4\u00d7 GMSL2, Fakra-Z (1\u00d7 HyperLink)','2 used, 2 spare'],'700dr':['ok','8\u00d7 GMSL2, Fakra-Z (2\u00d7 HyperLink)','2 used, 6 spare']}},
+ {g:'LiDAR'},
+ {id:'eth',app:[['LiDAR 360\u00b0 Mid-360S',1,'lidar']],need:'Needs 1 \u00d7 Ethernet',
+  c:{'500r':['ok','2\u00d7 Ethernet, M12 X-coded','1 used, 1 spare'],'700dr':['ok','3\u00d7 Ethernet, M12 X-coded','1 used, 2 spare']}},
+ {g:'Radar'},
+ {id:'radar',app:[['Radar',0,'_x']],need:'Not required',
+  c:{'500r':['na','Ethernet / CAN','Not required'],'700dr':['na','Ethernet / CAN','Not required']}},
+ {g:'Navigation sensors'},
+ {id:'gnss',app:[['GNSS-RTK',1,'gnss']],need:'Needs GNSS slot or serial',
+  c:{'500r':['ok','GNSS M.2 slot','Used'],'700dr':['ok','GNSS M.2 slot','Used']}},
+ {id:'rs232',app:[['IMU',1,'imu']],need:'Needs 1 \u00d7 RS-232',
+  c:{'500r':['ok','RS-232','Used'],'700dr':['ok','RS-232','Used']}},
+ {g:'App add-ons (not in the kit)'},
+ {id:'a-add',app:[['Drive + arm controllers',2,'_x'],['Cutter / vacuum valve',1,'_x']],need:'Needs 2 \u00d7 CAN (drive bus, arm bus) + 1 \u00d7 digital out',
+  c:{'500r':['ok','2\u00d7 CAN, 2 DO','Fits (both CAN used)'],'700dr':['ok','2\u00d7 CAN, 2 DO','Fits']}},
+ {verdict:1,app:'Overall fit for this port group',
+  c:{'500r':['ok','','Fits all 5 sensor ports \u00b7 smallest option'],'700dr':['warn','','Fits, but larger than needed']}}
+];
+const ICON={ok:'\u2713',warn:'!',bad:'\u2717',na:'\u2013'};
+const colOf=k=>(C.find(x=>x.id===k)||{c:'#868e96'}).c;
+{const T=document.getElementById('cmpT');const tr=document.createElement('tr');const th0=document.createElement('th');th0.style.width='36%';
+ th0.innerHTML='<span class="dn">Need</span><span class="ds">Sensor and quantity</span>';tr.appendChild(th0);
+ DEV.forEach(d=>{const th=document.createElement('th');if(d.id===BEST)th.className='best';
+  th.innerHTML=(d.id===BEST?'<span class="rec">RECOMMENDED</span>':'')+'<span class="dn"></span><span class="ds"></span>';
+  th.querySelector('.dn').textContent=d.n;th.querySelector('.ds').textContent=d.d;tr.appendChild(th);});
+ const h=document.createElement('thead');h.appendChild(tr);T.appendChild(h);const TB=document.createElement('tbody');T.appendChild(TB);
+ ROWS.forEach(r=>{const tr=document.createElement('tr');
+  if(r.g){tr.className='grp';const td=document.createElement('td');td.textContent=r.g;tr.appendChild(td);
+   DEV.forEach(d=>{const t=document.createElement('td');if(d.id===BEST)t.className='best';tr.appendChild(t);});TB.appendChild(tr);return;}
+  if(r.id)tr.id='r-'+r.id;if(r.verdict)tr.className='verdict';
+  const td0=document.createElement('td');
+  if(r.verdict)td0.textContent=r.app;
+  else{r.app.forEach(([l,q,k])=>{const d=document.createElement('div');d.className='app';d.innerHTML='<span class="dot"></span><span></span><span class="qty"></span>';
+    d.querySelector('.dot').style.setProperty('--c',colOf(k));d.children[1].textContent=l;d.querySelector('.qty').textContent='Qty '+q;td0.appendChild(d);});
+   const n=document.createElement('span');n.className='need';n.textContent=r.need;td0.appendChild(n);}
+  tr.appendChild(td0);
+  DEV.forEach(d=>{const [st,port,res]=r.c[d.id];const td=document.createElement('td');td.className='cell '+st+(d.id===BEST?' best':'');
+   if(port){const b=document.createElement('b');b.textContent=port;td.appendChild(b);}
+   const p=document.createElement('span');p.className='pill';p.textContent=ICON[st]+' '+res;td.appendChild(p);tr.appendChild(td);});
+  TB.appendChild(tr);});}
+
+// ===== LOGIC START =====
+const DR=Math.PI/180,sm=u=>u*u*(3-2*u);
+const rnd=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+// Broccoli field: 4 raised beds (1.8 m centres, 2 plant lines each). Beds z=0 and z=1.8 are harvested this pass.
+const BEDS=[-1.8,0,1.8,3.6],WORK_BEDS=[0,1.8];
+const PLANTS=[];{const R=rnd(7);BEDS.forEach(zb=>{for(let i=0;i<18;i++){const x=-4.25+i*.5;[-.25,.25].forEach(lz=>{const work=WORK_BEDS.includes(zb);const mature=R()<(work?.55:.3);
+ PLANTS.push({x,z:zb+lz,bed:zb,work,mature,top:{x,y:.45,z:zb+lz},done:false});});}});}
+const HEADS=PLANTS.filter(p=>p.work&&p.mature);
+// Orchard: trellised fruit-wall rows 3 m apart; the robot works the alley at z=0 (rows z=-1.5 and z=+1.5)
+const FRUITS=[];{const R=rnd(11);[-4.5,-1.5,1.5,4.5].forEach(zr=>{for(let i=0;i<8;i++){const x=-3.5+i,work=Math.abs(zr)<2,face=zr<0?1:-1;
+ for(let k=0;k<(work?3:4);k++){const y=.95+R()*1.45,dx=(R()-.5)*.6,zc=zr+face*.30;
+  FRUITS.push({x:x+dx,y,z:zc,tree:x,row:zr,work,aim:{x:x+dx,y,z:zc+face*.04},done:false});}}});}
+const PICK=FRUITS.filter(f=>f.work);
+
+function prof(L,vmax,a){const ta=vmax/a,da=.5*a*ta*ta;let r;if(2*da>L){const t=Math.sqrt(L/a);r={ta:t,vp:a*t,tc:0};}else r={ta,vp:vmax,tc:(L-2*da)/vmax};r.d=2*r.ta+r.tc;r.L=L;r.a=a;return r;}
+function pAt(p,e){if(e<=0)return[0,0];if(e<p.ta)return[.5*p.a*e*e,p.a*e];if(e<p.ta+p.tc)return[.5*p.a*p.ta*p.ta+p.vp*(e-p.ta),p.vp];if(e>=p.d)return[p.L,0];const r=p.d-e;return[p.L-.5*p.a*r*r,p.a*r];}
+const NOH={grab(){},release(){},swapBegin(){},swapTick(){},swapEnd(){},reset(){}};
+function mkE(o){const E=Object.assign({Q:[],cur:null,task:'',done:0,cycle:0,steer:0,inBox:0,fx:'',wd:[0,0,0,0],maxErr:0,clampHits:0,H:NOH},o);
+ E.ST=Object.assign({v:0,w:0},o.st0);
+ E.wheels=o.wheelPos.map(([x,z])=>{let p=Math.atan2(x,z);if(p>Math.PI/2)p-=Math.PI;if(p<-Math.PI/2)p+=Math.PI;return{x,z,piv:o.steerable?p:0,roll:0};});return E;}
+function toLocal(E,p){const S=E.ST,dx=p.x-S.x,dz=p.z-S.z,co=Math.cos(S.th),si=Math.sin(S.th);return{x:co*dx-si*dz,y:p.y,z:si*dx+co*dz};}
+// analytic IK: yaw + 2-link plane (elbow up); wrist keeps the tool level (fruit) or pointing down (broccoli)
+function reachPoseL(E,lp,back){const S=E.ST;back=back||0;const ax=lp.x-E.shX,az=lp.z-E.shZ,r=Math.hypot(ax,az),yaw=Math.atan2(-az,ax);
+ let rw,yw;if(E.toolDown){rw=r;yw=lp.y+E.TOOL+back-S.lift;}else{rw=r-E.TOOL-.01-back;yw=lp.y-S.lift;}
+ const Dd=(rw*rw+yw*yw-E.L1*E.L1-E.L2*E.L2)/(2*E.L1*E.L2);if(Dd>1||Dd<-1)E.clampHits++;
+ const e=-Math.acos(Math.max(-1,Math.min(1,Dd)));return{yaw,sh:Math.atan2(yw,rw)-Math.atan2(E.L2*Math.sin(e),E.L1+E.L2*Math.cos(e)),el:e};}
+const reachPose=(E,p,back)=>reachPoseL(E,toLocal(E,p),back);
+function tipW(E){const S=E.ST,a1=S.sh,a2=S.sh+S.el;let r=E.L1*Math.cos(a1)+E.L2*Math.cos(a2),y=S.lift+E.L1*Math.sin(a1)+E.L2*Math.sin(a2);
+ if(E.toolDown)y-=E.TOOL;else r+=E.TOOL;const lx=E.shX+r*Math.cos(S.yaw),lz=E.shZ-r*Math.sin(S.yaw),co=Math.cos(S.th),si=Math.sin(S.th);
+ return{x:S.x+co*lx+si*lz,y,z:S.z-si*lx+co*lz};}
+
+// Broccoli: straddle (portal) carrier, 4-wheel independent steering, hanging arm with cutting gripper pointing down
+const EB=mkE({id:'broc',st0:{x:-6,z:0,th:0,lift:1.42,yaw:0,sh:25*DR,el:-125*DR},wheelPos:[[.8,.9],[.8,-.9],[-.8,.9],[-.8,-.9]],steerable:true,WR:.3,
+ L1:.6,L2:.55,TOOL:.18,shX:.1,shZ:0,toolDown:true,hasLift:false,boxPos:{x:-.25,y:.98,z:.62},
+ slot:n=>{const k=n%12,L=Math.floor(n/12);return{x:-.445+(k%4)*.13,y:1.075+L*.11,z:.49+Math.floor(k/4)*.13};}});
+// Fruit: skid-steer base, telescopic lift at the rear, arm picks on the left, vacuum cup, bin on the deck
+const EF=mkE({id:'fruit',st0:{x:-5,z:0,th:0,lift:1.2,yaw:0,sh:75*DR,el:-150*DR},wheelPos:[[.55,.58],[.55,-.58],[-.55,.58],[-.55,-.58]],steerable:false,WR:.225,
+ L1:.62,L2:.58,TOOL:.16,shX:-.43,shZ:0,toolDown:false,hasLift:true,boxPos:{x:.12,y:.645,z:0},
+ slot:n=>{const k=n%30,L=Math.floor(n/30);return{x:-.08+(k%5)*.1,y:.705+L*.075,z:-.25+Math.floor(k/5)*.1};}});
+
+function planB(E){const Q=E.Q,R0={yaw:0,sh:25*DR,el:-125*DR};
+ const bed=(zb,fx)=>{const cols=[];HEADS.filter(h=>h.bed===zb).sort((a,b)=>fx*(a.x-b.x)).forEach(h=>{const c=cols.find(c=>Math.abs(c.x-h.x)<.01);c?c.h.push(h):cols.push({x:h.x,h:[h]});});
+  cols.forEach(c=>{Q.push({k:'drive',to:[c.x-.45*fx,zb],vmax:.5,lbl:'Driving along the bed (ZED X bed following)'});
+   c.h.forEach(h=>Q.push(
+    {k:'joint',pose:E=>reachPose(E,h.top,.35),lbl:'D457 scan \u00b7 head size + maturity'},
+    {k:'wait',d:.6,lbl:'Mature head found (D457)'},
+    {k:'joint',pose:E=>reachPose(E,h.top,.15),lbl:'Hover 15 cm above the head \u00b7 cut-point fix'},
+    {k:'wait',d:.4,lbl:'Locking the cut point (D457)'},
+    {k:'joint',pose:E=>reachPose(E,h.top,0),slow:.35,lbl:'Final approach (blind, slow)',chk:h.top},
+    {k:'act',d:.9,fx:'cut',lbl:'Gripping + cutting the stem',end:E=>{h.done=true;E.H.grab(E,h);}},
+    {k:'joint',pose:E=>reachPose(E,h.top,.25),slow:.5,lbl:'Lifting the head clear of the leaves'},
+    {k:'joint',pose:E=>{const s=E.slot(E.inBox);return reachPoseL(E,{x:s.x,y:s.y+.17,z:s.z},0);},lbl:'Swinging to the crate'},
+    {k:'act',d:.35,lbl:'Releasing into the crate',end:E=>{E.H.release(E,E.slot(E.inBox));E.inBox++;E.done++;}}));
+   Q.push({k:'joint',pose:R0,lbl:'Arm to travel pose'});});};
+ const turn=(to,lbl)=>Q.push({k:'steer',to:1,lbl:'Steering all 4 wheels to pivot angle'},{k:'turn',to,wmax:.45,al:.4,lbl},{k:'steer',to:0,lbl:'Wheels back to straight'});
+ bed(0,1);
+ Q.push({k:'drive',to:[6,0],vmax:.8,lbl:'Leaving the bed \u00b7 headland (GNSS-RTK)'},{k:'swap',d:2,lbl:'Full crate set down at the headland'});
+ turn(-Math.PI/2,'Pivot turn 90\u00b0 on the headland');
+ Q.push({k:'drive',to:[6,1.8],vmax:.6,lbl:'Moving over to the next bed'});
+ turn(-Math.PI,'Pivot turn into the next bed');
+ bed(1.8,-1);
+ Q.push({k:'drive',to:[-6,1.8],vmax:.8,lbl:'Leaving the bed \u00b7 headland (GNSS-RTK)'},{k:'swap',d:2,lbl:'Full crate set down at the headland'});
+ turn(-1.5*Math.PI,'Pivot turn 90\u00b0 on the headland');
+ Q.push({k:'drive',to:[-6,0],vmax:.6,lbl:'Back to the first bed'});
+ turn(-2*Math.PI,'Pivot turn into the first bed');
+ Q.push({k:'reset',d:1,lbl:'Field done \u00b7 next harvest pass',begin:E=>{E.ST.th=0;HEADS.forEach(h=>h.done=false);E.cycle++;E.done=0;E.H.reset(E);}});}
+
+function planF(E){const Q=E.Q,ST0={yaw:0,sh:75*DR,el:-150*DR};
+ const side=(row,fx)=>{const face=row<0?1:-1;const trees=[...new Set(PICK.filter(f=>f.row===row).map(f=>f.tree))].sort((a,b)=>fx*(a-b));
+  trees.forEach(tx=>{Q.push({k:'drive',to:[tx+.43*fx,0],vmax:.6,lbl:'Driving the alley to the next tree (ZED X + LiDAR)'},
+    {k:'lift',to:1.6,lbl:'Lift to canopy centre'},
+    {k:'joint',pose:E=>reachPose(E,{x:tx,y:1.6,z:row+face*.34},.45),lbl:'D457 scan \u00b7 fruit detection + ripeness'},
+    {k:'wait',d:.8,lbl:'Ripe fruit found (D457)'});
+   PICK.filter(f=>f.tree===tx&&f.row===row).sort((a,b)=>b.y-a.y).forEach(f=>{const h=f.y+.05;Q.push(
+    {k:'lift',to:h,lbl:'Lift to fruit height'},
+    {k:'joint',pose:E=>reachPose(E,f.aim,.15),lbl:'Hover 15 cm short \u00b7 eye-in-hand fix'},
+    {k:'wait',d:.4,lbl:'Aligning on the fruit (D457)'},
+    {k:'joint',pose:E=>reachPose(E,f.aim,0),slow:.35,lbl:'Final approach (blind, slow)',chk:f.aim,lvl:1},
+    {k:'act',d:.5,fx:'vac',lbl:'Vacuum cup on \u00b7 gripping the fruit',end:E=>{f.done=true;E.H.grab(E,f);}},
+    {k:'joint',pose:E=>reachPose(E,f.aim,.15),slow:.4,lbl:'Detaching: pull + twist'});
+    if(h>1.6)Q.push({k:'lift',to:1.5,lbl:'Lowering the lift to the bin'});
+    Q.push({k:'joint',pose:E=>{const s=E.slot(E.inBox);return reachPoseL(E,{x:s.x,y:s.y+.12,z:s.z},0);},lbl:'Placing the fruit in the bin'},
+     {k:'act',d:.35,lbl:'Vacuum off \u00b7 fruit released',end:E=>{E.H.release(E,E.slot(E.inBox));E.inBox++;E.done++;}});});
+   Q.push({k:'joint',pose:ST0,lbl:'Stow arm'},{k:'lift',to:1.2,lbl:'Lower lift for travel'});});};
+ side(-1.5,1);
+ Q.push({k:'drive',to:[5.2,0],vmax:1,lbl:'Row end \u00b7 headland (GNSS-RTK)'},{k:'turn',to:Math.PI,wmax:.6,al:.5,lbl:'Skid-steer turn in place'});
+ side(1.5,-1);
+ Q.push({k:'drive',to:[-5.2,0],vmax:1,lbl:'Row end \u00b7 headland (GNSS-RTK)'},{k:'swap',d:3,lbl:'Full bin lifted off \u00b7 empty bin on'},
+  {k:'turn',to:2*Math.PI,wmax:.6,al:.5,lbl:'Skid-steer turn in place'},
+  {k:'reset',d:1,lbl:'Rows done \u00b7 next picking pass',begin:E=>{E.ST.th=0;PICK.forEach(f=>f.done=false);E.cycle++;E.done=0;E.H.reset(E);}});}
+EB.plan=planB;EF.plan=planF;
+
+function start(E,t){t.e=0;const S=E.ST;if(t.begin)t.begin(E);
+ if(t.k==='drive'){t.fx=Math.cos(S.th);t.fz=-Math.sin(S.th);const L=(t.to[0]-S.x)*t.fx+(t.to[1]-S.z)*t.fz;t.dir=L<0?-1:1;t.x0=S.x;t.z0=S.z;t.p=Math.abs(L)>1e-4?prof(Math.abs(L),t.vmax,t.acc||.35):null;t.d=t.p?t.p.d:0;}
+ else if(t.k==='turn'){const dd=t.to-S.th;t.dir=dd<0?-1:1;t.th0=S.th;t.p=Math.abs(dd)>1e-5?prof(Math.abs(dd),t.wmax||.5,t.al||.5):null;t.d=t.p?t.p.d:0;}
+ else if(t.k==='steer'){t.a=E.steer;t.d=1;}
+ else if(t.k==='lift'){t.a=S.lift;t.d=Math.abs(t.to-t.a)<1e-4?0:Math.max(.3,Math.abs(t.to-t.a)/.3*1.5);}
+ else if(t.k==='joint'){t.P=typeof t.pose==='function'?t.pose(E):t.pose;t.a={yaw:S.yaw,sh:S.sh,el:S.el};
+  const m=Math.max(...['yaw','sh','el'].map(k=>Math.abs(t.P[k]-t.a[k])));t.d=Math.max(.35,m/(60*DR)*1.5/(t.slow||1));}
+ else if(t.k==='swap')E.H.swapBegin(E);
+ if(t.d==null)t.d=0;}
+function step(E,dt){if(!E.cur){if(!E.Q.length)E.plan(E);E.cur=E.Q.shift();start(E,E.cur);E.task=E.cur.lbl||E.task;}
+ const t=E.cur,S=E.ST,e0=t.e;t.e=Math.min(t.d,t.e+dt);const u=t.d?t.e/t.d:1;let ds=0,dth=0;S.v=0;S.w=0;E.fx=t.fx&&t.k==='act'?t.fx:'';
+ if(t.k==='drive'&&t.p){const[s0]=pAt(t.p,e0),[s1,v]=pAt(t.p,t.e);ds=t.dir*(s1-s0);S.v=t.dir*v;S.x=t.x0+t.dir*s1*t.fx;S.z=t.z0+t.dir*s1*t.fz;}
+ if(t.k==='turn'&&t.p){const[s0]=pAt(t.p,e0),[s1,w]=pAt(t.p,t.e);dth=t.dir*(s1-s0);S.w=t.dir*w;S.th=t.th0+t.dir*s1;}
+ E.wheels.forEach((w,i)=>{const ph=E.steer*w.piv;const d=(ds+dth*w.z)*Math.cos(ph)+dth*w.x*Math.sin(ph);w.roll+=d;E.wd[i]=dt>0?d/dt:0;});
+ if(t.k==='steer')E.steer=t.a+(t.to-t.a)*sm(u);
+ if(t.k==='lift')S.lift=t.a+(t.to-t.a)*sm(u);
+ if(t.k==='joint')['yaw','sh','el'].forEach(k=>S[k]=t.a[k]+(t.P[k]-t.a[k])*sm(u));
+ if(t.k==='swap')E.H.swapTick(E,u);
+ if(t.e>=t.d){if(t.k==='joint'&&t.chk){const p=tipW(E);E.maxErr=Math.max(E.maxErr,Math.hypot(p.x-t.chk.x,p.y-t.chk.y,p.z-t.chk.z));}
+  if(t.k==='swap'){E.inBox=0;E.H.swapEnd(E);}if(t.end)t.end(E);E.cur=null;}
+ return t;}
+// ===== LOGIC END =====
+
+// ===== 3D scene =====
+const vp=document.getElementById('vp'),cv=document.getElementById('c');
+const RN=new THREE.WebGLRenderer({canvas:cv,antialias:true});RN.setPixelRatio(Math.min(devicePixelRatio,2));RN.shadowMap.enabled=true;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.05,200);cam.position.set(-1,4.6,7.5);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.target.set(-5,.9,0);ctl.maxPolarAngle=Math.PI*.49;ctl.minDistance=1.5;ctl.maxDistance=28;
+S.background=new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--scene').trim());
+S.add(new THREE.HemisphereLight(0xf2f6ff,0x4a4436,.9));
+const sun=new THREE.DirectionalLight(0xffffff,.9);sun.position.set(5,12,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});S.add(sun);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6,metalness:.2},o||{}));
+const box=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o;};
+const cyl=(r,h,m,x,y,z,p,s)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s||20),m);o.position.set(x,y,z);o.castShadow=true;p.add(o);return o;};
+const D=a=>a*DR;
+const floorM=M(0x7a6a4f,{roughness:.97});
+const fl=new THREE.Mesh(new THREE.PlaneGeometry(40,26),floorM);fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;S.add(fl);
+const skin=M(0xe0b896),dk=M(0x2b2f33,{metalness:.5}),steel=M(0xadb5bd,{metalness:.6,roughness:.35}),white=M(0xf1f3f5,{roughness:.5});
+function person(g,x,z,c){cyl(.17,1.0,c,x,.85,z,g,14);const hd=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),skin);hd.position.set(x,1.5,z);g.add(hd);
+ cyl(.06,.5,M(0x343a40),x-.07,.25,z,g,8);cyl(.06,.5,M(0x343a40),x+.07,.25,z,g,8);}
+const envs={};
+function mkEnv(id,floor){const g=new THREE.Group();g.visible=false;g.userData.floor=floor;S.add(g);envs[id]=g;return g;}
+const plain=(geo,m,x,y,z,p)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);p.add(o);return o;};
+
+// --- Broccoli field ---
+{const g=mkEnv('broc',0x6f5a43),R=rnd(3);
+ const soil=M(0x5e4a36,{roughness:1}),grass=M(0x7fa35a,{roughness:1}),leafM=M(0x6b9a86,{roughness:.8}),stemM=M(0x7c9a54),
+  headM=M(0x3f5f22,{roughness:.95,flatShading:true}),youngM=M(0x6f8f3a,{roughness:.9,flatShading:true});
+ const leafG=new THREE.SphereGeometry(.12,8,6),headG=new THREE.IcosahedronGeometry(.075,1);
+ [-1,1].forEach(s=>box(3.4,.012,12,grass,s*6.5,.006,.9,g));
+ BEDS.forEach(zb=>box(9.4,.15,.9,soil,0,.075,zb,g));
+ PLANTS.forEach(p=>{for(let k=0;k<4;k++){const a=k*1.57+R()*.6;const lf=plain(leafG,leafM,p.x+Math.cos(a)*.13,.3,p.z+Math.sin(a)*.13,g);lf.scale.set(1.3,.14,.6);lf.rotation.set(0,-a,.35);}
+  plain(new THREE.CylinderGeometry(.022,.022,.22,6),stemM,p.x,.26,p.z,g);
+  const sc=p.mature?1:.55;const h=plain(headG,p.mature?headM:youngM,p.x,.4-.03*(1-sc),p.z,g);h.scale.set(sc,sc*.7,sc);p.m=h;});
+ // headland: tractor-trailer collecting crates, worker
+ box(2.2,.5,1.3,M(0x868e96,{metalness:.4}),-8.4,.55,-1.4,g);[-1,1].forEach(s=>{const w=cyl(.28,.15,M(0x212529),-8.4+s*.7,.28,-1.4,g,16);w.rotation.x=Math.PI/2;});
+ for(let i=0;i<3;i++)box(.56,.28,.42,M(0x5c7cfa),-9+i*.6,.94,-1.4,g);
+ person(g,-7.6,.9,M(0xf08c00));}
+
+// --- Orchard ---
+{const g=mkEnv('fruit',0x6d8a4c),R=rnd(5);
+ const trunkM=M(0x6b4f3a,{roughness:.9}),canM=M(0x3d7a35,{roughness:.85,flatShading:true}),appleM=M(0xd9302c,{roughness:.4}),postM=M(0x8d8d8d,{metalness:.5});
+ const blob=new THREE.IcosahedronGeometry(.32,0),appleG=new THREE.SphereGeometry(.04,10,8);
+ [-4.5,-1.5,1.5,4.5].forEach(zr=>{box(8.6,.01,.9,M(0x5b6b3c,{roughness:1}),0,.005,zr,g);
+  [-4.2,-1.4,1.4,4.2].forEach(x=>cyl(.04,3,postM,x,1.5,zr,g,8));
+  [1.0,1.6,2.2,2.8].forEach(y=>{const w=plain(new THREE.CylinderGeometry(.004,.004,8.4,4),postM,0,y,zr,g);w.rotation.z=Math.PI/2;});
+  for(let i=0;i<8;i++){const x=-3.5+i;cyl(.06,1.1,trunkM,x,.55,zr,g,8);
+   for(let k=0;k<9;k++){const b=plain(blob,canM,x+(R()-.5)*.8,1.0+R()*1.8,zr+(R()-.5)*.16,g);b.scale.set(1.1,1,.7);b.rotation.set(R()*3,R()*3,0);}}});
+ FRUITS.forEach(f=>{f.m=plain(appleG,appleM,f.x,f.y,f.z,g);});
+ for(let i=0;i<3;i++){const b=box(1.2,.6,1.1,M(0x8d6e4f,{roughness:.9}),-7.2,.3,-3+i*1.4,g);}
+ person(g,-6.4,2.2,M(0x1971c2));}
+
+// ===== shared sensor visuals =====
+const rm=(c,op)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false});
+function frustum(hfov,vfov,len,c){const w=Math.tan(hfov/2)*len,h=Math.tan(vfov/2)*len;
+ const g=new THREE.BufferGeometry(),v=new Float32Array([0,0,0,len,h,w,len,h,-w,len,-h,-w,len,-h,w]);
+ g.setAttribute('position',new THREE.BufferAttribute(v,3));g.setIndex([0,1,2,0,2,3,0,3,4,0,4,1,1,2,3,1,3,4]);
+ const grp=new THREE.Group();grp.add(new THREE.Mesh(g,rm(c,.12)));grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),new THREE.LineBasicMaterial({color:c})));return grp;}
+function lidarBand(c,Rr){const g=new THREE.Group(),up=D(52),dn=D(7);
+ const a=new THREE.Mesh(new THREE.CylinderGeometry(Rr*Math.cos(up),.001,Rr*Math.sin(up),48,1,true),rm(c,.08));a.position.y=Rr*Math.sin(up)/2;g.add(a);
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.001,Rr*Math.cos(dn),Rr*Math.sin(dn),48,1,true),rm(c,.14));b.position.y=-Rr*Math.sin(dn)/2;g.add(b);
+ [[Rr*Math.cos(up),Rr*Math.sin(up)],[Rr*Math.cos(dn),-Rr*Math.sin(dn)]].forEach(([r,y])=>{const pts=[];for(let i=0;i<=64;i++){const t=i/64*Math.PI*2;pts.push(new THREE.Vector3(r*Math.cos(t),y,r*Math.sin(t)));}
+  g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c})));});return g;}
+const skyCone=c=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.02,.9,32,1,true),rm(c,.1));m.position.y=.45;const g=new THREE.Group();g.add(m);return g;};
+const sMat=c=>M(c,{emissive:new THREE.Color(c),emissiveIntensity:.3,roughness:.35});
+const col=id=>C.find(x=>x.id===id).c;
+function addSensor(V,id,parent,pos,rot,build){const st=new THREE.Group();st.position.set(...pos);if(rot)st.rotation.set(...rot);parent.add(st);
+ const m=build(st);m.userData.id=id;V.parts[id]={mesh:m,grp:st,range:null,cable:null};
+ const rg=id==='lidar'?lidarBand(col(id),4):id==='zed'?frustum(D(110),D(80),3,col(id)):id==='d457'?(()=>{const g=new THREE.Group();g.add(frustum(D(87),D(58),1.3,col(id)));g.add(frustum(D(87),D(58),.5,'#888'));return g;})()
+  :id==='gnss'?skyCone(col(id)):new THREE.AxesHelper(.4);rg.visible=false;st.add(rg);V.parts[id].range=rg;}
+const camBox=(st,id,w)=>box(.03,.03,w,sMat(col(id)),0,0,0,st);
+
+// ===== Robot A: broccoli straddle carrier =====
+function buildBroc(E){const V={E,body:[],parts:{},left:[],falls:[],env:envs.broc};const bot=new THREE.Group();S.add(bot);V.bot=bot;const ch=new THREE.Group();bot.add(ch);V.chassis=ch;const B=o=>(V.body.push(o),o);
+ const fr=M(0xf1f3f5,{metalness:.3,roughness:.45}),acc=M(0x2f9e44),tyre=M(0x25282b,{roughness:.9}),rimM=M(0xadb5bd,{metalness:.6}),sol=M(0x1b2a4a,{metalness:.4,roughness:.3});
+ V.wheels=E.wheels.map(w=>{const o=w.z>0?1:-1;B(box(.12,.95,.12,fr,w.x,1.08,w.z,ch));B(box(.2,.08,.2,dk,w.x,.6,w.z,ch));
+  const st=new THREE.Group();st.position.set(w.x,E.WR,w.z);ch.add(st);B(box(.06,.32,.06,dk,0,.2,o*.13,st));B(box(.08,.06,.16,dk,0,.33,o*.06,st));
+  const sp=new THREE.Group();st.add(sp);const t=cyl(E.WR,.18,tyre,0,0,0,sp,28);t.rotation.x=Math.PI/2;B(t);const r=cyl(.17,.185,rimM,0,0,0,sp,16);r.rotation.x=Math.PI/2;B(r);B(box(.34,.03,.19,M(0xfab005),0,0,0,sp));return{st,sp};});
+ [-.9,.9].forEach(z=>{B(box(1.75,.1,.12,fr,0,1.6,z,ch));B(box(1.75,.03,.125,acc,0,1.53,z,ch));});[-.8,.8].forEach(x=>B(box(.12,.1,1.92,fr,x,1.6,0,ch)));
+ B(box(.1,.08,1.8,fr,.1,1.55,0,ch));B(box(1.7,.03,1.75,sol,0,1.72,0,ch));
+ // crate platform (right side, above the furrow) + hangers
+ B(box(.62,.03,.46,steel,-.25,.965,.62,ch));[-.5,0].forEach(x=>B(box(.03,.6,.03,steel,x,1.27,.84,ch)));
+ // electronics box with the HyperEdge 500R + IMU, outside the right side beam
+ B(box(.42,.26,.16,M(0xdee2e6),-.05,1.4,1.04,ch));B(box(.17,.065,.15,M(0x3a4048,{metalness:.7}),-.05,1.4,1.13,ch));V.cport=new THREE.Vector3(-.05,1.4,1.06);
+ const led=M(0x40c057,{emissive:new THREE.Color(0x40c057),emissiveIntensity:.8});B(box(.02,.04,.6,led,.87,1.6,0,ch));V.led=led;
+ // arm: turntable hanging from the mount beam, shoulder -> elbow -> wrist (tool down) -> cutting gripper
+ const yawG=new THREE.Group();ch.add(yawG);V.yawG=yawG;B(cyl(.08,.08,dk,0,.08,0,yawG,24));
+ const shG=new THREE.Group();yawG.add(shG);V.shG=shG;B(cyl(.05,.12,white,0,0,0,shG,18)).rotation.x=Math.PI/2;B(box(E.L1,.06,.06,white,E.L1/2,0,0,shG));
+ const elG=new THREE.Group();elG.position.x=E.L1;shG.add(elG);V.elG=elG;B(cyl(.045,.1,white,0,0,0,elG,18)).rotation.x=Math.PI/2;B(box(E.L2,.05,.05,white,E.L2/2,0,0,elG));
+ const wrG=new THREE.Group();wrG.position.x=E.L2;elG.add(wrG);V.wrG=wrG;B(cyl(.035,.08,dk,0,0,0,wrG,16)).rotation.x=Math.PI/2;
+ const tool=new THREE.Group();wrG.add(tool);V.tool=tool;B(box(.12,.07,.07,M(0xfab005),.06,0,0,tool));
+ [-1,1].forEach(s=>{const f=B(box(.07,.012,.03,dk,.14,0,s*.05,tool));V['fing'+s]=f;});
+ const blade=cyl(.06,.004,steel,.17,0,0,tool,24);blade.rotation.z=Math.PI/2;V.blade=blade;B(blade);
+ // sensors
+ addSensor(V,'lidar',ch,[.62,1.79,0],null,st=>{B(box(.05,.04,.05,dk,0,-.035,0,st));return cyl(.05,.065,sMat(col('lidar')),0,0,0,st,24);});
+ addSensor(V,'zed',ch,[.87,1.5,0],[0,0,-D(20)],st=>camBox(st,'zed',.19));
+ addSensor(V,'d457',yawG,[.1,.04,0],[0,0,-D(55)],st=>camBox(st,'d457',.124));
+ addSensor(V,'gnss',ch,[-.62,1.76,0],null,st=>cyl(.07,.025,sMat(col('gnss')),0,0,0,st,24));
+ addSensor(V,'imu',ch,[-.05,1.42,.97],null,st=>box(.04,.03,.04,sMat(col('imu')),0,0,0,st));
+ V.mkBox=()=>{const g=new THREE.Group();g.position.set(E.boxPos.x,E.boxPos.y,E.boxPos.z);ch.add(g);const m=M(0x5c7cfa,{roughness:.6});
+  box(.56,.02,.42,m,0,.01,0,g);[-1,1].forEach(s=>{box(.02,.28,.42,m,s*.27,.14,0,g);box(.56,.28,.02,m,0,.14,s*.2,g);});return g;};
+ V.box=V.mkBox();V.swapPath=(o,u)=>{o.position.y=o.userData.p0.y*(1-sm(u));};
+ return V;}
+
+// ===== Robot B: orchard fruit picker =====
+function buildFruit(E){const V={E,body:[],parts:{},left:[],falls:[],env:envs.fruit};const bot=new THREE.Group();S.add(bot);V.bot=bot;const ch=new THREE.Group();bot.add(ch);V.chassis=ch;const B=o=>(V.body.push(o),o);
+ const shell=M(0xe9edf1,{roughness:.4}),acc=M(0xe03131),tyre=M(0x25282b,{roughness:.9}),rimM=M(0xadb5bd,{metalness:.6});
+ B(box(1.5,.35,1.0,shell,0,.45,0,ch));B(box(1.52,.04,1.02,acc,0,.645,0,ch));B(box(.06,.22,.9,dk,.78,.45,0,ch));
+ V.wheels=E.wheels.map(w=>{const st=new THREE.Group();st.position.set(w.x,E.WR,w.z);ch.add(st);const sp=new THREE.Group();st.add(sp);
+  const t=cyl(E.WR,.16,tyre,0,0,0,sp,26);t.rotation.x=Math.PI/2;B(t);const r=cyl(.13,.165,rimM,0,0,0,sp,14);r.rotation.x=Math.PI/2;B(r);B(box(.26,.03,.17,M(0xfab005),0,0,0,sp));return{st,sp};});
+ // telescopic lift at the rear
+ B(box(.16,1.4,.16,steel,-.55,1.35,0,ch));V.inner=B(box(.11,1.3,.11,steel,-.55,1.3,0,ch));V.carr=B(box(.2,.16,.24,M(0x495057,{metalness:.5}),-.5,1.2,0,ch));
+ // HyperEdge 500R on the deck, front right
+ B(box(.17,.065,.15,M(0x3a4048,{metalness:.7}),.45,.7,.36,ch));V.cport=new THREE.Vector3(.45,.72,.3);
+ const led=M(0x40c057,{emissive:new THREE.Color(0x40c057),emissiveIntensity:.8});B(box(.02,.03,.5,led,.81,.58,0,ch));V.led=led;
+ const yawG=new THREE.Group();ch.add(yawG);V.yawG=yawG;B(cyl(.075,.06,dk,0,-.05,0,yawG,24));
+ const shG=new THREE.Group();yawG.add(shG);V.shG=shG;B(cyl(.05,.12,white,0,0,0,shG,18)).rotation.x=Math.PI/2;B(box(E.L1,.06,.06,white,E.L1/2,0,0,shG));
+ const elG=new THREE.Group();elG.position.x=E.L1;shG.add(elG);V.elG=elG;B(cyl(.045,.1,white,0,0,0,elG,18)).rotation.x=Math.PI/2;B(box(E.L2,.05,.05,white,E.L2/2,0,0,elG));
+ const wrG=new THREE.Group();wrG.position.x=E.L2;elG.add(wrG);V.wrG=wrG;B(cyl(.035,.08,dk,0,0,0,wrG,16)).rotation.x=Math.PI/2;
+ const tool=new THREE.Group();wrG.add(tool);V.tool=tool;const tube=cyl(.025,.12,M(0xfab005),.06,0,0,tool,14);tube.rotation.z=Math.PI/2;B(tube);
+ const cup=new THREE.Mesh(new THREE.CylinderGeometry(.04,.025,.04,16,1,true),M(0x212529,{side:THREE.DoubleSide}));cup.rotation.z=Math.PI/2;cup.position.x=.14;tool.add(cup);B(cup);
+ addSensor(V,'lidar',ch,[.62,1.22,0],null,st=>{B(box(.04,.55,.04,dk,0,-.31,0,st));return cyl(.05,.065,sMat(col('lidar')),0,0,0,st,24);});
+ addSensor(V,'zed',ch,[.8,.62,0],[0,0,-D(10)],st=>camBox(st,'zed',.19));
+ addSensor(V,'d457',elG,[.05,.055,0],null,st=>camBox(st,'d457',.124));
+ addSensor(V,'gnss',ch,[-.68,1.62,-.4],null,st=>{B(box(.025,.95,.025,dk,0,-.48,0,st));return cyl(.07,.025,sMat(col('gnss')),0,0,0,st,24);});
+ addSensor(V,'imu',ch,[0,.47,0],null,st=>box(.04,.03,.04,sMat(col('imu')),0,0,0,st));
+ V.mkBox=()=>{const g=new THREE.Group();g.position.set(E.boxPos.x,E.boxPos.y,E.boxPos.z);ch.add(g);const m=M(0x9c7a54,{roughness:.9});
+  box(.6,.02,.7,m,0,.01,0,g);[-1,1].forEach(s=>{box(.02,.45,.7,m,s*.29,.225,0,g);box(.6,.45,.02,m,0,.225,s*.34,g);});return g;};
+ V.box=V.mkBox();
+ V.swapPath=(o,u)=>{const p=o.userData.p0,f=o.userData.f;let y,off;if(u<.3){y=p.y+.35*sm(u/.3);off=0;}else if(u<.7){y=p.y+.35;off=1.8*sm((u-.3)/.4);}else{off=1.8;y=(p.y+.35)*(1-sm((u-.7)/.3));}
+  o.position.set(p.x+f.x*off,y,p.z+f.z*off);};
+ return V;}
+
+const VB=buildBroc(EB),VF=buildFruit(EF);EB.V=VB;EF.V=VF;const ENG={broc:EB,fruit:EF};
+// hooks from the mission logic to the 3D objects
+const HOOKS={grab(E,item){const V=E.V,c=item.m.clone();item.m.visible=false;c.userData.sc0=item.m.scale.clone();V.tool.add(c);
+  c.position.set(E.TOOL+.05,0,0);c.rotation.set(0,0,0);if(E.toolDown)c.scale.set(.7,1,1);V.held=c;},
+ release(E,slot){const V=E.V,c=V.held;if(!c)return;V.box.attach(c);c.rotation.set(0,0,0);c.scale.copy(c.userData.sc0);
+  V.falls.push({o:c,vy:0,t:{x:slot.x-E.boxPos.x,y:slot.y-E.boxPos.y,z:slot.z-E.boxPos.z}});V.held=null;},
+ swapBegin(E){const V=E.V,o=V.box;V.env.attach(o);o.userData.cyc=E.cycle;o.userData.p0=o.position.clone();
+  o.userData.f=new THREE.Vector3(Math.cos(E.ST.th),0,-Math.sin(E.ST.th));V.left.push(o);V.box=V.mkBox();V.box.visible=false;},
+ swapTick(E,u){const o=E.V.left[E.V.left.length-1];E.V.swapPath(o,u);},
+ swapEnd(E){E.V.box.visible=true;},
+ reset(E){const V=E.V;V.left=V.left.filter(o=>{if(o.userData.cyc<E.cycle-1){o.parent.remove(o);return false;}return true;});
+  (E.id==='broc'?HEADS:PICK).forEach(i=>i.m.visible=true);}};
+EB.H=HOOKS;EF.H=HOOKS;
+function apply(E){const V=E.V,S=E.ST;V.bot.position.set(S.x,0,S.z);V.bot.rotation.y=S.th;
+ V.wheels.forEach((w,i)=>{const ew=E.wheels[i];w.st.rotation.y=E.steer*ew.piv;w.sp.rotation.z=-ew.roll/E.WR;});
+ if(V.carr){V.carr.position.y=S.lift-.08;V.inner.position.y=Math.max(1.3,S.lift-.6);}
+ V.yawG.position.set(E.shX,S.lift,E.shZ);V.yawG.rotation.y=S.yaw;V.shG.rotation.z=S.sh;V.elG.rotation.z=S.el;
+ V.wrG.rotation.z=E.toolDown?-Math.PI/2-(S.sh+S.el):-(S.sh+S.el);}
+// cables to the compute box (rebuilt every frame: the D457 rides on the arm)
+const _w=new THREE.Vector3();
+function initCables(V){C.forEach(c=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),M(c.c,{emissive:new THREE.Color(c.c),emissiveIntensity:.6}));V.bot.add(m);V.parts[c.id].cable=m;});}
+function updCables(V){C.forEach(c=>{const p=V.parts[c.id],cb=p.cable;if(!cb.visible)return;p.mesh.getWorldPosition(_w);const a=V.bot.worldToLocal(_w.clone()),cp=V.cport;
+ const pts=[a];if(c.id==='d457'){V.yawG.getWorldPosition(_w);const y=V.bot.worldToLocal(_w.clone());pts.push(y.clone().add(new THREE.Vector3(-.05,.08,0)));}
+ pts.push(new THREE.Vector3((pts[pts.length-1].x+cp.x)/2,Math.max(pts[pts.length-1].y,cp.y)+.05,(pts[pts.length-1].z+cp.z)/2),cp);
+ cb.geometry.dispose();cb.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.007,6,false);});}
+[VB,VF].forEach(V=>{initCables(V);V.body.forEach(o=>o.userData.mat=o.material);V.bot.visible=false;});
+
+// ===== UI =====
+const rail=document.getElementById('rail'),info=document.getElementById('info'),envtag=document.getElementById('envtag'),h1=document.getElementById('h1');
+let sel=null,app=APPS[0].id;
+const hA=document.createElement('h2');hA.textContent='Applications ('+APPS.length+')';rail.appendChild(hA);
+APPS.forEach(a=>{const b=document.createElement('button');b.className='it app-it';b.setAttribute('aria-pressed','false');
+ b.innerHTML='<span class="d"></span><span class="n"></span><span class="q"></span><span class="s"></span>';
+ b.querySelector('.n').textContent=a.n;b.querySelector('.s').textContent=a.s;b.onclick=()=>setApp(a.id);a.b=b;rail.appendChild(b);});
+const hS=document.createElement('h2');hS.textContent='Sensors (5 ports)';rail.appendChild(hS);
+const allB=document.createElement('button');allB.className='it';allB.setAttribute('aria-pressed','true');
+allB.innerHTML='<span class="d" style="--c:var(--accent)"></span><span class="n all">Show full robot</span><span class="q"></span><span class="s">All sensors + cabling to compute</span>';
+allB.onclick=()=>select(null);rail.appendChild(allB);
+C.forEach(c=>{const b=document.createElement('button');b.className='it';b.style.setProperty('--c',c.c);b.setAttribute('aria-pressed','false');
+ b.innerHTML='<span class="d"></span><span class="n"></span><span class="q"></span><span class="s"></span>';
+ b.querySelector('.n').textContent=c.n;b.querySelector('.q').textContent='Qty '+c.q;b.querySelector('.s').textContent=c.s;
+ b.onclick=()=>select(sel===c.id?null:c.id);c.b=b;rail.appendChild(b);});
+const hN=document.createElement('div');hN.className='na-h';hN.textContent='Not required';rail.appendChild(hN);
+[['Blind-spot LiDAR','Qty 0'],['Mono camera','Qty 0'],['GigE camera','Qty 0'],['Radar','Qty 0']].forEach(([a,b])=>{const d=document.createElement('div');d.className='nr';d.innerHTML='<span></span><span></span>';d.children[0].textContent=a;d.children[1].textContent=b;rail.appendChild(d);});
+const ghost=M(0xb8c2c8,{transparent:true,opacity:.15,depthWrite:false});
+function showInfo(){const a=APPS.find(x=>x.id===app),c=C.find(x=>x.id===sel);
+ if(!c){info.innerHTML='<b></b><em style="font-style:normal"></em><i></i><span></span>';info.querySelector('b').textContent=a.n;
+  info.querySelector('em').textContent=a.d;info.querySelector('i').textContent='Add-ons (not sensors): '+a.add;
+  info.querySelector('span').textContent='Select a sensor to see its range \u00b7 drag to orbit';return;}
+ info.innerHTML='<b></b><span></span><br><em style="font-style:normal"></em><i></i>';info.querySelector('b').textContent=c.n+' (Qty '+c.q+')';
+ info.querySelector('span').textContent=c.s+' \u00b7 '+c.mount[app];info.querySelector('em').textContent=c.r;info.querySelector('i').textContent='Port: '+PN[c.port];}
+function V_(){return ENG[app].V;}
+function setApp(id){app=id;APPS.forEach(a=>a.b.setAttribute('aria-pressed',a.id===id));
+ Object.keys(envs).forEach(k=>envs[k].visible=k===id);floorM.color.setHex(envs[id].userData.floor);
+ VB.bot.visible=id==='broc';VF.bot.visible=id==='fruit';
+ const a=APPS.find(x=>x.id===id);h1.textContent=a.n;envtag.innerHTML='Environment: <b></b>';envtag.querySelector('b').textContent=a.env;
+ document.querySelectorAll('#kitT [data-app]').forEach(e=>e.classList.toggle('appcol',e.dataset.app===id));
+ const E=ENG[id];ctl.target.set(E.ST.x,.9,E.ST.z);select(sel);}
+function select(id){sel=id;allB.setAttribute('aria-pressed',!id);const V=V_();
+ document.querySelectorAll('#cmpT tr.hl').forEach(r=>r.classList.remove('hl'));
+ C.forEach(c=>{const on=c.id===id,p=V.parts[c.id];c.b.setAttribute('aria-pressed',on);p.range.visible=on;p.cable.visible=!id||on;p.mesh.visible=!id||on;
+  if(on){const row=document.getElementById('r-'+c.port);if(row)row.classList.add('hl');}});
+ V.body.forEach(o=>o.material=id?ghost:o.userData.mat);showInfo();}
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let dn;
+cv.addEventListener('pointerdown',e=>dn=[e.clientX,e.clientY]);
+cv.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>5)return;const r=cv.getBoundingClientRect();
+ mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,cam);const V=V_();
+ const hit=ray.intersectObjects(C.map(c=>V.parts[c.id].mesh).filter(m=>m.visible))[0];if(hit)select(hit.object.userData.id);});
+function rs(){RN.setSize(vp.clientWidth,vp.clientHeight,false);cam.aspect=vp.clientWidth/vp.clientHeight;cam.updateProjectionMatrix();}
+new ResizeObserver(rs).observe(vp);rs();
+const spd=document.getElementById('spd'),hud=document.getElementById('hud');let SPEED=1;
+[1,2,4].forEach(k=>{const b=document.createElement('button');b.textContent=k+'\u00d7';b.setAttribute('aria-pressed',k===1);
+ b.onclick=()=>{SPEED=k;[...spd.children].forEach(x=>x.setAttribute('aria-pressed',x===b));};spd.appendChild(b);});
+setApp(APPS[0].id);[EB,EF].forEach(apply);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clk=new THREE.Clock();let T=0,hudT=0;const pf={broc:{lv:0,a:0},fruit:{lv:0,a:0}};
+const deg=r=>(r/DR).toFixed(0)+'\u00b0',rpm=(E,i)=>(E.wd[i]/(2*Math.PI*E.WR)*60).toFixed(0);
+(function loop(){const dt0=Math.min(clk.getDelta(),.05),E=ENG[app],V=E.V;
+ if(!still){const n=SPEED*2,h=dt0*SPEED/n;for(let i=0;i<n;i++)step(E,h);T+=dt0*SPEED;}
+ apply(E);
+ const P=pf[app],a=(E.ST.v-P.lv)/Math.max(dt0*SPEED,1e-4);P.lv=E.ST.v;P.a+=(a-P.a)*.1;V.chassis.rotation.z=THREE.MathUtils.clamp(-P.a*.012,-.01,.01);
+ // tool effects
+ if(V.blade)V.blade.rotation.x+=E.fx==='cut'?dt0*60:0;
+ if(V.fing1){const g=V.held?.03:.06;V.fing1.position.z=g;V['fing-1'].position.z=-g;}
+ V.falls=V.falls.filter(f=>{const o=f.o;o.position.x+=(f.t.x-o.position.x)*Math.min(1,10*dt0);o.position.z+=(f.t.z-o.position.z)*Math.min(1,10*dt0);
+  f.vy-=9.81*dt0;o.position.y+=f.vy*dt0;if(o.position.y<=f.t.y){o.position.set(f.t.x,f.t.y,f.t.z);return false;}return true;});
+ const k=E.cur?E.cur.k:'';V.led.color.setHex(k==='drive'?(E.ST.v<0?0xfab005:0x40c057):(k==='turn'||k==='steer'||k==='swap')?0xfab005:0x339af0);V.led.emissive.copy(V.led.color);
+ V.bot.updateMatrixWorld(true);updCables(V);
+ if((hudT+=dt0)>.12){hudT=0;const S=E.ST,isB=E.id==='broc';
+  const rows=[['Position (x, z)',S.x.toFixed(2)+', '+S.z.toFixed(2)+' m'],['Heading',deg(((S.th%(2*Math.PI))+2*Math.PI)%(2*Math.PI))],['Speed',S.v.toFixed(2)+' m/s'],['Turn rate',(S.w/DR).toFixed(1)+' \u00b0/s'],
+   ['Wheel rpm FL / FR',rpm(E,1)+' / '+rpm(E,0)],['Wheel rpm RL / RR',rpm(E,3)+' / '+rpm(E,2)]];
+  if(isB)rows.push(['Steering FL',deg(E.steer*E.wheels[1].piv)]);else rows.push(['Lift (shoulder)',S.lift.toFixed(2)+' m']);
+  rows.push(['Yaw / Shoulder',deg(S.yaw)+' / '+deg(S.sh)],['Elbow / Wrist',deg(S.el)+' / '+deg(E.toolDown?-Math.PI/2-(S.sh+S.el):-(S.sh+S.el))],
+   [isB?'Cutter':'Vacuum',E.fx?'<b>'+(isB?'CUTTING':'ON')+'</b>':(V.held?'holding':'idle')],
+   [isB?'Heads harvested':'Fruit picked',E.done+' / '+(isB?HEADS.length:PICK.length)],[isB?'In crate':'In bin',String(E.inBox)],['Pass',String(E.cycle+1)]);
+  hud.innerHTML='<div><b></b></div>'+rows.map(r=>'<div class="row"><span>'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');hud.querySelector('b').textContent=E.task;}
+ ctl.target.x+=(E.ST.x-ctl.target.x)*.02;ctl.target.z+=(E.ST.z-ctl.target.z)*.02;
+ ctl.update();RN.render(S,cam);requestAnimationFrame(loop);})();
+})();
+</script>
+</body></html>
